@@ -2,6 +2,14 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.7",
+    date: "22/11/2026",
+    changes: [
+      "Música na sala: fila, pausar, pular e volume individual.",
+      "Celular: ao voltar para o site, o som e o microfone são retomados sozinhos.",
+    ],
+  },
+  {
     version: "1.6",
     date: "22/11/2026",
     changes: [

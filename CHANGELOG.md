@@ -2,6 +2,11 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.7 — 22/11/2026
+
+- Música na sala: fila, pausar, pular e volume individual.
+- Celular: ao voltar para o site, o som e o microfone são retomados sozinhos.
+
 ## 1.6 — 22/11/2026
 
 - Administrador pode silenciar ou deixar alguém sem ouvir.
