@@ -2,6 +2,18 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.1",
+    date: "22/11/2026",
+    changes: [
+      "Volume por amigo (até 300%) e som da tela separado.",
+      "Câmera, redução de ruído forte e sons de aviso.",
+      "Ficar sem ouvir também desliga o microfone; ícones de mudo e surdo na lista.",
+      "Sobreposição: janela pequena com quem está falando.",
+      "O site se atualiza sozinho quando sai versão nova.",
+      "Correção: abrir e fechar o chat não derruba mais a página.",
+    ],
+  },
+  {
     version: "1.0",
     date: "22/11/2026",
     changes: [

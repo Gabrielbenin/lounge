@@ -2,6 +2,15 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.1 — 22/11/2026
+
+- Volume por amigo (até 300%) e som da tela separado.
+- Câmera, redução de ruído forte e sons de aviso.
+- Ficar sem ouvir também desliga o microfone; ícones de mudo e surdo na lista.
+- Sobreposição: janela pequena com quem está falando.
+- O site se atualiza sozinho quando sai versão nova.
+- Correção: abrir e fechar o chat não derruba mais a página.
+
 ## 1.0 — 22/11/2026
 
 - Lançamento: contas sem email aprovadas pelo administrador.
