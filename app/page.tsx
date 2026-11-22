@@ -1,69 +1,286 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+import { AdminDialog, NotesDialog, SettingsDialog } from "@/components/Panels";
+import { CHANGELOG } from "@/lib/changelog";
+import { Avatar, Icon, api } from "@/components/ui";
+import { deviceId, isMobile, live, saveResume, useSettings } from "@/lib/settings";
+import type { User } from "@/lib/server";
+
+// A parte de voz e vídeo só é baixada quando a pessoa entra na sala.
+const Room = dynamic(() => import("@/components/Room"), { ssr: false });
 
 export default function Home() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
+  const s = useSettings();
+  const [me, setMe] = useState<User | null>();
+  const [pending, setPending] = useState(0);
+  const [conn, setConn] = useState<{ token: string; url: string; skew: number } | null>(null);
+  const [panel, setPanel] = useState<"settings" | "admin" | "notes" | null>(null);
+  const [error, setError] = useState("");
+
+  const load = useCallback(
+    () =>
+      api<{ user: User | null; pending?: number }>("/api/me").then(
+        (d) => {
+          setMe(d.user);
+          setPending(d.pending ?? 0);
+        },
+        (e) => setError(e.message),
+      ),
+    [],
+  );
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  // Admin dentro da sala: confere a cada 30 s se alguém criou conta e espera aprovação.
+  const watchPending = !!me?.is_admin && !!conn;
+  useEffect(() => {
+    if (!watchPending) return;
+    const timer = setInterval(load, 30_000);
+    return () => clearInterval(timer);
+  }, [watchPending, load]);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty("--accent", s.accent);
+    document.documentElement.dataset.motion = s.motion ? "on" : "off";
+  }, [s.accent, s.motion]);
+
+  const run = (job: Promise<unknown>) => job.catch((e) => setError(e.message));
+  const join = () => {
+    setError("");
+    run(
+      api("/api/token", { device: deviceId(), mobile: isMobile() }).then((c) =>
+        setConn({ ...c, skew: (c.now ?? Date.now()) - Date.now() }),
+      ),
+    );
+  };
+
+  // Versão nova publicada: fora da sala recarrega sozinho; na sala mostra um aviso.
+  const [stale, setStale] = useState(false);
+  useEffect(() => {
+    const check = () =>
+      fetch("/api/version", { cache: "no-store" })
+        .then((r) => r.json())
+        .then((d) => setStale(!!d.build && d.build !== process.env.NEXT_PUBLIC_BUILD))
+        .catch(() => {});
+    const timer = setInterval(check, 60_000);
+    window.addEventListener("focus", check);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", check);
+    };
+  }, []);
+  const update = () => {
+    if (conn) saveResume();
+    location.reload();
+  };
+  // Recarrega sozinho, também dentro da sala (e volta para ela). Só espera quem está
+  // transmitindo a tela, que perderia a transmissão: para essa pessoa fica o aviso.
+  useEffect(() => {
+    if (!stale) return;
+    const tryReload = () => {
+      // "sala.reloaded" impede recarregar em laço se o carimbo nunca bater.
+      if (sessionStorage.getItem("sala.reloaded") || (conn && live.sharing)) return;
+      sessionStorage.setItem("sala.reloaded", "1");
+      if (conn) saveResume();
+      location.reload();
+    };
+    tryReload();
+    const timer = setInterval(tryReload, 5_000);
+    return () => clearInterval(timer);
+  }, [stale, conn]);
+  useEffect(() => {
+    if (!stale) sessionStorage.removeItem("sala.reloaded");
+  }, [stale]);
+
+  // Depois de "Atualizar agora" dentro da sala, volta para ela sozinho.
+  const approved = me?.approved;
+  useEffect(() => {
+    if (!approved || !sessionStorage.getItem("sala.rejoin")) return;
+    sessionStorage.removeItem("sala.rejoin");
+    join();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [approved]);
+  const logout = () => run(api("/api/auth", { action: "logout" }).then(load));
+
+  if (me === undefined)
+    return <main className="center">{error ? <p role="alert">{error}</p> : <p className="muted">Carregando</p>}</main>;
+
+  if (me === null) return <Auth onDone={load} />;
+
+  if (!me.approved)
+    return (
+      <main className="center">
+        <div className="card">
+          <h1>Conta criada</h1>
           <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
+            Falta o dono da sala aprovar <b>{me.username}</b>. Avise ele e volte aqui depois.
           </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          <button className="primary wide" onClick={load}>
+            Verificar de novo
+          </button>
+          <button className="ghost wide" onClick={logout}>
+            Sair da conta
+          </button>
         </div>
       </main>
-    </div>
+    );
+
+  const panels = (
+    <>
+      {panel === "settings" && (
+        <SettingsDialog me={me} inRoom={!!conn} onClose={() => setPanel(null)} onSaved={load} />
+      )}
+      {panel === "notes" && <NotesDialog onClose={() => setPanel(null)} />}
+      {panel === "admin" && (
+        <AdminDialog
+          onClose={() => {
+            setPanel(null);
+            load();
+          }}
+        />
+      )}
+    </>
+  );
+
+  if (conn)
+    return (
+      <>
+        <Room
+          isAdmin={me.is_admin}
+          onAdmin={() => setPanel("admin")}
+          pending={pending}
+          conn={conn}
+          onLeave={(kicked) => {
+            setConn(null);
+            if (kicked) setError("Você entrou na sala por outro aparelho, então este saiu.");
+          }}
+          onSettings={() => setPanel("settings")}
+          notice={
+            stale && (
+              <p className="notice" role="status">
+                Saiu uma versão nova. Atualiza sozinho quando você parar de transmitir a tela.{" "}
+                <button className="primary" onClick={update}>
+                  Atualizar agora
+                </button>
+              </p>
+            )
+          }
+        />
+        {panels}
+      </>
+    );
+
+  return (
+    <main className="center">
+      <div className="card lobby">
+        <Avatar username={me.username} name={me.display_name} version={me.avatar_at} size={88} />
+        <h1>{me.display_name}</h1>
+        <button
+          className="primary wide"
+          onClick={join}
+        >
+          Entrar na sala
+        </button>
+        {error && <p role="alert">{error}</p>}
+        <div className="row">
+          <button onClick={() => setPanel("settings")}>
+            <Icon name="sliders" /> Configurações
+          </button>
+          {me.is_admin && (
+            <button onClick={() => setPanel("admin")} data-dot={pending > 0 || undefined}>
+              <Icon name="shield" /> Painel{pending > 0 && ` (${pending})`}
+            </button>
+          )}
+          <button onClick={() => setPanel("notes")}>Novidades (v{CHANGELOG[0].version})</button>
+          <button className="ghost" onClick={logout}>
+            Sair da conta
+          </button>
+        </div>
+      </div>
+      {panels}
+    </main>
+  );
+}
+
+function Auth({ onDone }: { onDone: () => void }) {
+  const [mode, setMode] = useState<"login" | "register">("login");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const creating = mode === "register";
+
+  return (
+    <main className="center">
+      <form
+        className="card"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          const form = new FormData(e.currentTarget);
+          setBusy(true);
+          setError("");
+          try {
+            await api("/api/auth", {
+              action: mode,
+              username: form.get("username"),
+              password: form.get("password"),
+            });
+            onDone();
+          } catch (err) {
+            setError((err as Error).message);
+          } finally {
+            setBusy(false);
+          }
+        }}
+      >
+        <p className="brand">Lounge</p>
+        <h1>{creating ? "Criar conta" : "Entrar"}</h1>
+        {creating && (
+          <p className="muted">
+            Sem email. Depois de criar, o dono da sala precisa aprovar sua conta.
+          </p>
+        )}
+        <label className="field">
+          Usuário
+          <input
+            name="username"
+            required
+            minLength={3}
+            maxLength={20}
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+          />
+        </label>
+        <label className="field">
+          Senha
+          <input
+            name="password"
+            type="password"
+            required
+            minLength={creating ? 8 : 1}
+            autoComplete={creating ? "new-password" : "current-password"}
+          />
+        </label>
+        {creating && (
+          <p className="muted">Guarde a senha: sem email não há como recuperar.</p>
+        )}
+        {error && <p role="alert">{error}</p>}
+        <button className="primary wide" disabled={busy}>
+          {creating ? "Criar conta" : "Entrar"}
+        </button>
+        <button
+          type="button"
+          className="ghost wide"
+          onClick={() => {
+            setMode(creating ? "login" : "register");
+            setError("");
+          }}
+        >
+          {creating ? "Já tenho conta" : "Criar uma conta"}
+        </button>
+      </form>
+    </main>
   );
 }

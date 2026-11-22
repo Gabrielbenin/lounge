@@ -5,9 +5,15 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test": "node --test lib/crypto.test.mjs lib/voice.test.mjs"
   },
   "dependencies": {
+    "@livekit/components-react": "^2.9.26",
+    "@livekit/krisp-noise-filter": "^0.4.6",
+    "@supabase/supabase-js": "^2.119.2",
+    "livekit-client": "^2.25.0",
+    "livekit-server-sdk": "^2.20.1",
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0"
