@@ -2,6 +2,12 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.4 — 22/11/2026
+
+- Mesma conta em dois aparelhos ao mesmo tempo (opcional, em Configurações → Perfil).
+- Um aparelho liga e desliga o microfone do outro.
+- Câmera com menos atraso.
+
 ## 1.3 — 22/11/2026
 
 - Até 4 transmissões lado a lado, escolhidas com um clique.

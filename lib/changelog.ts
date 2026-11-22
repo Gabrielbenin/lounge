@@ -2,6 +2,15 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.4",
+    date: "22/11/2026",
+    changes: [
+      "Mesma conta em dois aparelhos ao mesmo tempo (opcional, em Configurações → Perfil).",
+      "Um aparelho liga e desliga o microfone do outro.",
+      "Câmera com menos atraso.",
+    ],
+  },
+  {
     version: "1.3",
     date: "22/11/2026",
     changes: [
