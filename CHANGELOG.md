@@ -2,6 +2,11 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.3 — 22/11/2026
+
+- Até 4 transmissões lado a lado, escolhidas com um clique.
+- Interface adaptada para celular, em pé e deitado.
+
 ## 1.2 — 22/11/2026
 
 - Botão para parar de assistir uma transmissão.

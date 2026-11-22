@@ -2,6 +2,14 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.3",
+    date: "22/11/2026",
+    changes: [
+      "Até 4 transmissões lado a lado, escolhidas com um clique.",
+      "Interface adaptada para celular, em pé e deitado.",
+    ],
+  },
+  {
     version: "1.2",
     date: "22/11/2026",
     changes: [
