@@ -2,6 +2,12 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.6 — 22/11/2026
+
+- Administrador pode silenciar ou deixar alguém sem ouvir.
+- Fechar a aba ou o navegador sai da sala na hora.
+- Celular: minimizar o navegador mantém a chamada.
+
 ## 1.5 — 22/11/2026
 
 - O app ganhou nome: Lounge.

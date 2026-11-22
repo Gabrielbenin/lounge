@@ -2,6 +2,15 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.6",
+    date: "22/11/2026",
+    changes: [
+      "Administrador pode silenciar ou deixar alguém sem ouvir.",
+      "Fechar a aba ou o navegador sai da sala na hora.",
+      "Celular: minimizar o navegador mantém a chamada.",
+    ],
+  },
+  {
     version: "1.5",
     date: "22/11/2026",
     changes: [
