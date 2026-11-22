@@ -2,6 +2,14 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.5",
+    date: "22/11/2026",
+    changes: [
+      "O app ganhou nome: Lounge.",
+      "Volume geral da chamada, até 300%.",
+    ],
+  },
+  {
     version: "1.4",
     date: "22/11/2026",
     changes: [

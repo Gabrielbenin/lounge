@@ -2,6 +2,11 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.5 — 22/11/2026
+
+- O app ganhou nome: Lounge.
+- Volume geral da chamada, até 300%.
+
 ## 1.4 — 22/11/2026
 
 - Mesma conta em dois aparelhos ao mesmo tempo (opcional, em Configurações → Perfil).
