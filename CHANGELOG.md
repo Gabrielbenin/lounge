@@ -2,6 +2,11 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.2 — 22/11/2026
+
+- Botão para parar de assistir uma transmissão.
+- Correção: amigos não se ouvem mais de volta quando alguém compartilha a tela inteira.
+
 ## 1.1 — 22/11/2026
 
 - Volume por amigo (até 300%) e som da tela separado.

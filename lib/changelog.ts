@@ -2,6 +2,14 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.2",
+    date: "22/11/2026",
+    changes: [
+      "Botão para parar de assistir uma transmissão.",
+      "Correção: amigos não se ouvem mais de volta quando alguém compartilha a tela inteira.",
+    ],
+  },
+  {
     version: "1.1",
     date: "22/11/2026",
     changes: [
