@@ -2,6 +2,13 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.15",
+    date: "22/11/2026",
+    changes: [
+      "Setinha no fim da barra esconde a barra de botões e a faixa de transmissões; outra setinha traz de volta.",
+    ],
+  },
+  {
     version: "1.14",
     date: "22/11/2026",
     changes: [

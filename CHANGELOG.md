@@ -2,6 +2,10 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.15 — 22/11/2026
+
+- Setinha no fim da barra esconde a barra de botões e a faixa de transmissões; outra setinha traz de volta.
+
 ## 1.14 — 22/11/2026
 
 - Música: o vídeo não aparece mais, só os controles. Clicar no vídeo tirava a pessoa da sincronia.
