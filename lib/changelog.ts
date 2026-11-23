@@ -2,6 +2,15 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.8",
+    date: "22/11/2026",
+    changes: [
+      "Música: peça pelo nome, sem precisar de link.",
+      "Música: aceita link do Spotify (música, álbum ou playlist) e procura cada faixa no YouTube.",
+      "Música: dá para tirar uma música da fila.",
+    ],
+  },
+  {
     version: "1.7",
     date: "22/11/2026",
     changes: [

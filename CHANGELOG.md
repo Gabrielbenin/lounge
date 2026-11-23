@@ -2,6 +2,12 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.8 — 22/11/2026
+
+- Música: peça pelo nome, sem precisar de link.
+- Música: aceita link do Spotify (música, álbum ou playlist) e procura cada faixa no YouTube.
+- Música: dá para tirar uma música da fila.
+
 ## 1.7 — 22/11/2026
 
 - Música na sala: fila, pausar, pular e volume individual.
