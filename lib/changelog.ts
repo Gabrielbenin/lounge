@@ -2,6 +2,15 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.9",
+    date: "22/11/2026",
+    changes: [
+      "Música: barra de progresso para pular para qualquer parte, valendo para todos.",
+      "Música: sincronização mais fina entre os aparelhos.",
+      "Botão Novidades com o histórico de versões.",
+    ],
+  },
+  {
     version: "1.8",
     date: "22/11/2026",
     changes: [

@@ -2,6 +2,12 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.9 — 22/11/2026
+
+- Música: barra de progresso para pular para qualquer parte, valendo para todos.
+- Música: sincronização mais fina entre os aparelhos.
+- Botão Novidades com o histórico de versões.
+
 ## 1.8 — 22/11/2026
 
 - Música: peça pelo nome, sem precisar de link.
