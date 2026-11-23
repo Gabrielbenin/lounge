@@ -2,6 +2,10 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.14 — 22/11/2026
+
+- Música: o vídeo não aparece mais, só os controles. Clicar no vídeo tirava a pessoa da sincronia.
+
 ## 1.13 — 22/11/2026
 
 - Correção: no celular, a sala aparecia coberta por um painel vazio.

@@ -2,6 +2,13 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.14",
+    date: "22/11/2026",
+    changes: [
+      "Música: o vídeo não aparece mais, só os controles. Clicar no vídeo tirava a pessoa da sincronia.",
+    ],
+  },
+  {
     version: "1.13",
     date: "22/11/2026",
     changes: [
