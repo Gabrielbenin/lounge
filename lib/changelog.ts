@@ -2,6 +2,14 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.10",
+    date: "22/11/2026",
+    changes: [
+      "Versão nova entra sozinha, também dentro da sala: a página recarrega e volta para a chamada, sem botão.",
+      "Quem está transmitindo tela ou câmera só é atualizado ao parar de transmitir.",
+    ],
+  },
+  {
     version: "1.9",
     date: "22/11/2026",
     changes: [

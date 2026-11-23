@@ -2,6 +2,11 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.10 — 22/11/2026
+
+- Versão nova entra sozinha, também dentro da sala: a página recarrega e volta para a chamada, sem botão.
+- Quem está transmitindo tela ou câmera só é atualizado ao parar de transmitir.
+
 ## 1.9 — 22/11/2026
 
 - Música: barra de progresso para pular para qualquer parte, valendo para todos.
