@@ -2,6 +2,10 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.12 — 22/11/2026
+
+- Administrador pode trocar o nome de qualquer pessoa pelo painel; muda na hora na sala.
+
 ## 1.11 — 22/11/2026
 
 - Na atualização automática você volta como estava: câmera ligada, microfone mudo ou sem ouvir.
