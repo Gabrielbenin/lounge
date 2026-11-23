@@ -2,6 +2,15 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.11",
+    date: "22/11/2026",
+    changes: [
+      "Na atualização automática você volta como estava: câmera ligada, microfone mudo ou sem ouvir.",
+      "Quem transmite só a câmera também é atualizado sozinho. Tela continua esperando você parar.",
+      "Administrador aprova contas novas sem sair da chamada (botão de escudo na barra, com aviso quando há alguém esperando).",
+    ],
+  },
+  {
     version: "1.10",
     date: "22/11/2026",
     changes: [

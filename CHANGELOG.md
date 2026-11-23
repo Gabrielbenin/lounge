@@ -2,6 +2,12 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.11 — 22/11/2026
+
+- Na atualização automática você volta como estava: câmera ligada, microfone mudo ou sem ouvir.
+- Quem transmite só a câmera também é atualizado sozinho. Tela continua esperando você parar.
+- Administrador aprova contas novas sem sair da chamada (botão de escudo na barra, com aviso quando há alguém esperando).
+
 ## 1.10 — 22/11/2026
 
 - Versão nova entra sozinha, também dentro da sala: a página recarrega e volta para a chamada, sem botão.
