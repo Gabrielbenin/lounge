@@ -2,6 +2,13 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.16",
+    date: "22/11/2026",
+    changes: [
+      "Sua própria câmera aparece como espelho para você; os outros continuam vendo a imagem real.",
+    ],
+  },
+  {
     version: "1.15",
     date: "22/11/2026",
     changes: [

@@ -2,6 +2,10 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.16 — 22/11/2026
+
+- Sua própria câmera aparece como espelho para você; os outros continuam vendo a imagem real.
+
 ## 1.15 — 22/11/2026
 
 - Setinha no fim da barra esconde a barra de botões e a faixa de transmissões; outra setinha traz de volta.
