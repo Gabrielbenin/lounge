@@ -2,6 +2,13 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.13",
+    date: "22/11/2026",
+    changes: [
+      "Correção: no celular, a sala aparecia coberta por um painel vazio.",
+    ],
+  },
+  {
     version: "1.12",
     date: "22/11/2026",
     changes: [
