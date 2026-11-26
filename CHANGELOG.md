@@ -2,6 +2,10 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.17 — 25/11/2026
+
+- Grito e risada alta não estouram mais: o volume dos picos é segurado, a fala normal fica igual (computador).
+
 ## 1.16 — 22/11/2026
 
 - Sua própria câmera aparece como espelho para você; os outros continuam vendo a imagem real.

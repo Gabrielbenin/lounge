@@ -2,6 +2,13 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.17",
+    date: "25/11/2026",
+    changes: [
+      "Grito e risada alta não estouram mais: o volume dos picos é segurado, a fala normal fica igual (computador).",
+    ],
+  },
+  {
     version: "1.16",
     date: "22/11/2026",
     changes: [
