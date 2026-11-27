@@ -2,6 +2,12 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.18 — 26/11/2026
+
+- Microfone igual ao Discord: grito é segurado antes de sair do seu PC, para todos, até quem ouve pelo celular.
+- Sensibilidade do microfone (automática ou em dB, com barra ao vivo): som de jogo vazando do fone não abre mais o microfone.
+- Transmissão de tela com quase o dobro de qualidade; a versão leve agora é 720p em vez de metade da resolução.
+
 ## 1.17 — 25/11/2026
 
 - Grito e risada alta não estouram mais: o volume dos picos é segurado, a fala normal fica igual (computador).

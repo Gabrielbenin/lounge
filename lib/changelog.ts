@@ -2,18 +2,23 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.18",
+    date: "26/11/2026",
+    changes: [
+      "Microfone igual ao Discord: grito é segurado antes de sair do seu PC, para todos, até quem ouve pelo celular.",
+      "Sensibilidade do microfone (automática ou em dB, com barra ao vivo): som de jogo vazando do fone não abre mais o microfone.",
+      "Transmissão de tela com quase o dobro de qualidade; a versão leve agora é 720p em vez de metade da resolução.",
+    ],
+  },
+  {
     version: "1.17",
     date: "25/11/2026",
-    changes: [
-      "Grito e risada alta não estouram mais: o volume dos picos é segurado, a fala normal fica igual (computador).",
-    ],
+    changes: ["Grito e risada alta não estouram mais: o volume dos picos é segurado, a fala normal fica igual (computador)."],
   },
   {
     version: "1.16",
     date: "22/11/2026",
-    changes: [
-      "Sua própria câmera aparece como espelho para você; os outros continuam vendo a imagem real.",
-    ],
+    changes: ["Sua própria câmera aparece como espelho para você; os outros continuam vendo a imagem real."],
   },
   {
     version: "1.15",
@@ -32,16 +37,12 @@ export const CHANGELOG: { version: string; date: string; changes: string[] }[] =
   {
     version: "1.13",
     date: "22/11/2026",
-    changes: [
-      "Correção: no celular, a sala aparecia coberta por um painel vazio.",
-    ],
+    changes: ["Correção: no celular, a sala aparecia coberta por um painel vazio."],
   },
   {
     version: "1.12",
     date: "22/11/2026",
-    changes: [
-      "Administrador pode trocar o nome de qualquer pessoa pelo painel; muda na hora na sala.",
-    ],
+    changes: ["Administrador pode trocar o nome de qualquer pessoa pelo painel; muda na hora na sala."],
   },
   {
     version: "1.11",
@@ -98,10 +99,7 @@ export const CHANGELOG: { version: string; date: string; changes: string[] }[] =
   {
     version: "1.5",
     date: "22/11/2026",
-    changes: [
-      "O app ganhou nome: Lounge.",
-      "Volume geral da chamada, até 300%.",
-    ],
+    changes: ["O app ganhou nome: Lounge.", "Volume geral da chamada, até 300%."],
   },
   {
     version: "1.4",
