@@ -102,7 +102,6 @@ export class VoiceProcessor implements TrackProcessor<Track.Kind.Audio, AudioPro
         if (isKrispNoiseFilterSupported()) {
           const krisp = KrispNoiseFilter();
           await krisp.init(opts);
-          await krisp.setEnabled(true);
           this.krisp = krisp;
           if (this.room) await krisp.onPublish(this.room);
           input = krisp.processedTrack ?? input;

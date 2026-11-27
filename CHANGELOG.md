@@ -2,6 +2,10 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.19 — 26/11/2026
+
+- Correção: o filtro forte de ruído (o mesmo do Discord) não ligava em PCs com placa de som em 96 ou 192 kHz. Agora corta teclado mesmo no volume da voz.
+
 ## 1.18 — 26/11/2026
 
 - Microfone igual ao Discord: grito é segurado antes de sair do seu PC, para todos, até quem ouve pelo celular.

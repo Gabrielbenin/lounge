@@ -2,6 +2,13 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.19",
+    date: "26/11/2026",
+    changes: [
+      "Correção: o filtro forte de ruído (o mesmo do Discord) não ligava em PCs com placa de som em 96 ou 192 kHz. Agora corta teclado mesmo no volume da voz.",
+    ],
+  },
+  {
     version: "1.18",
     date: "26/11/2026",
     changes: [

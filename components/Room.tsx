@@ -102,7 +102,11 @@ export default function Room({
     () => ({
       adaptiveStream: true, // não baixa vídeo que não está visível ou está pequeno
       dynacast: true, // não envia camadas que ninguém está assistindo
-      webAudioMix: !isMobile(), // PC: permite volume acima de 100% por pessoa
+      // PC: permite volume acima de 100% por pessoa. Áudio fixo em 48 kHz: com a placa de som
+      // em 96/192 kHz o Krisp recusava (NOT_SUPPORTED_SAMPLE_RATE) e o teclado passava.
+      webAudioMix: isMobile()
+        ? false
+        : { audioContext: new AudioContext({ sampleRate: 48000, latencyHint: "interactive" }) },
       audioCaptureDefaults: {
         // shortcut: com o filtro forte (Krisp) o do navegador continua ligado como reserva,
         // caso o Krisp não carregue; desligar aqui se a voz soar abafada.

@@ -7,6 +7,7 @@
 - **Estado de retomada apagado cedo.** O React inicia duas vezes; `takeResume` só lê, e a sala apaga depois de restaurar.
 - **Painel fechado cobrindo a tela no celular.** Painel escondido precisa de largura fixa e `pointer-events: none`, não `inset: 0`.
 - **Player do YouTube visível dessincroniza.** Clicar no vídeo pausa só para aquela pessoa. O player fica escondido; se o navegador bloquear o som, aparece o botão "Toque aqui para ouvir a música".
+- **Krisp desligado em silêncio.** Com a placa de som em 96/192 kHz o `AudioContext` nasce nessa taxa e o Krisp recusa (`NOT_SUPPORTED_SAMPLE_RATE`). A sala cria o contexto fixo em 48 kHz (`webAudioMix.audioContext`). O PC do dono é 192 kHz.
 - **Eco ao compartilhar a tela inteira.** Resolvido com `restrictOwnAudio: true` no áudio da tela.
 - **Subdomínio caía no site Vitrinii** (curinga `*.vitrinii.com.br`). O domínio precisa estar adicionado no projeto `sala`.
 
