@@ -2,6 +2,11 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.21 — 27/11/2026
+
+- Celular: apagar a tela não tira mais você da sala.
+- Se a conexão cair sem você sair, a página volta sozinha para a sala como você estava.
+
 ## 1.20 — 27/11/2026
 
 - Correção: no celular, o som de uma transmissão tocava mesmo sem assistir a ela.

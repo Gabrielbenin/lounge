@@ -59,6 +59,8 @@ const QUALITY = {
 const userOf = (identity: string) => identity.split("#")[0];
 // No celular o som toca por elementos de áudio comuns (sem Web Audio), que seguem tocando
 // com o navegador minimizado. O preço: lá o volume não passa de 100%.
+// Marcado quando a pessoa sai de propósito (botão Sair, fechar a aba): aí não reconecta.
+const leftOnPurpose = { value: false };
 const cap = (volume: number) => (isMobile() ? Math.min(1, volume) : volume);
 const nameOf = (p: Participant) => p.name || userOf(p.identity);
 const keyOf = (t: TrackReference) => `${t.participant.identity}:${t.source}`;
@@ -90,7 +92,7 @@ export default function Room({
   onAdmin: () => void;
   pending: number; // contas esperando aprovação
   conn: { token: string; url: string; skew: number };
-  onLeave: (kicked: boolean) => void;
+  onLeave: (kicked: boolean, lost: boolean) => void;
   onSettings: () => void;
   notice?: React.ReactNode;
 }) {
@@ -100,6 +102,9 @@ export default function Room({
   // Lido só ao conectar: mudar as opções de voz vale na próxima entrada na sala.
   const options = useMemo<RoomOptions>(
     () => ({
+      // A LiveKit sai da sala em todo pagehide, e o iPhone dispara isso ao apagar a tela.
+      // Quem decide é o efeito de pagehide da sala (só sai quando a aba fecha de verdade).
+      disconnectOnPageLeave: false,
       adaptiveStream: true, // não baixa vídeo que não está visível ou está pequeno
       dynacast: true, // não envia camadas que ninguém está assistindo
       // PC: permite volume acima de 100% por pessoa. Áudio fixo em 48 kHz: com a placa de som
@@ -129,12 +134,15 @@ export default function Room({
       audio={!resume.muted}
       video={false}
       options={options}
-      onDisconnected={(reason) =>
-        onLeave(
+      onDisconnected={(reason) => {
+        const kicked =
           reason === DisconnectReason.PARTICIPANT_REMOVED ||
-            reason === DisconnectReason.DUPLICATE_IDENTITY,
-        )
-      }
+          reason === DisconnectReason.DUPLICATE_IDENTITY;
+        // Caiu sem a pessoa pedir (tela do celular apagou, sistema congelou o navegador,
+        // internet oscilou): a página volta sozinha para a sala.
+        onLeave(kicked, !kicked && !leftOnPurpose.value && reason !== DisconnectReason.ROOM_DELETED);
+        leftOnPurpose.value = false;
+      }}
     >
       <Inside
         onSettings={onSettings}
@@ -311,17 +319,22 @@ function Inside({
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const leave = () => {
+      leftOnPurpose.value = true;
       room.disconnect();
+    };
+    // persisted = o navegador só congelou a página (iPhone faz isso ao apagar a tela); não é fechar.
+    const onPageHide = (e: PageTransitionEvent) => {
+      if (!e.persisted) leave();
     };
     const onVisibility = () => {
       clearTimeout(timer);
       if (document.hidden && s.leaveHidden && isMobile()) timer = setTimeout(leave, 20_000);
     };
-    window.addEventListener("pagehide", leave);
+    window.addEventListener("pagehide", onPageHide);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       clearTimeout(timer);
-      window.removeEventListener("pagehide", leave);
+      window.removeEventListener("pagehide", onPageHide);
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [room, s.leaveHidden]);
@@ -636,6 +649,7 @@ function Inside({
             aria-label="Sair da sala"
             onClick={() => {
               play("leave");
+              leftOnPurpose.value = true;
               room.disconnect();
             }}
           >

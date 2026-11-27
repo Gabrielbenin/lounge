@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { AdminDialog, NotesDialog, SettingsDialog } from "@/components/Panels";
 import { CHANGELOG } from "@/lib/changelog";
@@ -103,6 +103,22 @@ export default function Home() {
     join();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [approved]);
+  // Conexão caiu sem a pessoa sair: volta como estava (mudo, câmera) assim que a tela estiver à vista.
+  const lastRejoin = useRef(0);
+  const rejoin = () => {
+    // Se a sala nem conecta, não fica tentando em laço: no máximo uma volta automática a cada 15 s.
+    if (Date.now() - lastRejoin.current < 15_000) return setError("A conexão caiu. Entre na sala de novo.");
+    lastRejoin.current = Date.now();
+    saveResume();
+    sessionStorage.removeItem("sala.rejoin");
+    const go = () => {
+      if (document.hidden) return;
+      document.removeEventListener("visibilitychange", go);
+      join();
+    };
+    document.addEventListener("visibilitychange", go);
+    go();
+  };
   const logout = () => run(api("/api/auth", { action: "logout" }).then(load));
 
   if (me === undefined)
@@ -153,8 +169,9 @@ export default function Home() {
           onAdmin={() => setPanel("admin")}
           pending={pending}
           conn={conn}
-          onLeave={(kicked) => {
+          onLeave={(kicked, lost) => {
             setConn(null);
+            if (lost) rejoin();
             if (kicked) setError("Você entrou na sala por outro aparelho, então este saiu.");
           }}
           onSettings={() => setPanel("settings")}

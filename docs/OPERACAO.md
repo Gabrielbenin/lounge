@@ -25,7 +25,7 @@ Projeto Supabase "Vitrinii" (ref `mnswuhctaoquidpwerua`), compartilhado com o si
 ## Testar
 
 - Servidor local: preview `sala` em `.claude/launch.json` (`npm run dev`, porta 3000).
-- Conta de teste: crie direto em `sala_users` (um administrador e um amigo, `kick_others` falso) e remova ao final.
+- Conta de teste: `node --env-file=.env.local scripts/testuser.mjs criar` (admin `teste_claude` e amigo `teste_claude2`); `remover` ao final.
 - Dentro da sala, `window.__room` dá acesso à sala em desenvolvimento.
 - O navegador de teste não tem microfone, câmera nem captura de tela reais; Krisp, celulares de verdade e busca de música a partir da Vercel só se confirmam com o dono.
 - `npm test` cobre só `lib/crypto.ts`.
