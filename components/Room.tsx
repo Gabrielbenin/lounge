@@ -334,6 +334,11 @@ function Inside({
     for (const p of people) {
       if (!(p instanceof RemoteParticipant)) continue;
       const user = userOf(p.identity);
+      // Som da tela: só recebe quem assiste. Volume 0 não basta: o iPhone ignora volume de áudio.
+      const screenAudio = p.getTrackPublication(Track.Source.ScreenShareAudio);
+      const hearScreen = user !== mine && watching.split(",").includes(p.identity);
+      if (screenAudio instanceof RemoteTrackPublication && screenAudio.isDesired !== hearScreen)
+        screenAudio.setSubscribed(hearScreen);
       // Meu outro aparelho: mudo aqui, senão eu me ouviria.
       if (user === mine) {
         p.setVolume(0);
