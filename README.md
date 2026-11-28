@@ -11,7 +11,7 @@ Discord particular para um grupo de amigos: sala de voz, chat, compartilhamento 
 - Administrador silencia, deixa sem ouvir e renomeia pessoas na sala.
 - Atualização automática: versão nova entra sozinha e a pessoa volta para a chamada como estava.
 
-O histórico de versões está em [CHANGELOG.md](CHANGELOG.md), e cada versão tem uma tag (`v1.0` a `v1.21`).
+O histórico de versões está em [CHANGELOG.md](CHANGELOG.md), e cada versão tem uma tag (`v1.0` a `v1.22`).
 
 ## Pilha
 

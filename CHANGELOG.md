@@ -2,6 +2,10 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.22 — 28/11/2026
+
+- Ajustes internos.
+
 ## 1.21 — 27/11/2026
 
 - Celular: apagar a tela não tira mais você da sala.
