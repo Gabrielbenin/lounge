@@ -2,6 +2,15 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.23",
+    date: "28/11/2026",
+    changes: [
+      "App para Windows: atalhos de silenciar, parar de ouvir e apertar para falar que funcionam dentro do jogo.",
+      "No app, fechar a janela não sai da chamada: ela fica no ícone perto do relógio.",
+      "No app, o microfone e a câmera não pedem permissão toda vez.",
+    ],
+  },
+  {
     version: "1.22",
     date: "28/11/2026",
     changes: ["Ajustes internos."],

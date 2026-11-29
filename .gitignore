@@ -42,3 +42,8 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# app de Windows
+/desktop/node_modules
+/desktop/src-tauri/target
+/desktop/src-tauri/gen

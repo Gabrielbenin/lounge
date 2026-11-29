@@ -6,6 +6,7 @@ import { AdminDialog, NotesDialog, SettingsDialog } from "@/components/Panels";
 import { CHANGELOG } from "@/lib/changelog";
 import { Avatar, Icon, api } from "@/components/ui";
 import { deviceId, isMobile, live, saveResume, useSettings } from "@/lib/settings";
+import { DESKTOP_DOWNLOAD, desktopOutdated, isDesktop, sendKeys } from "@/lib/desktop";
 import type { User } from "@/lib/server";
 
 // A parte de voz e vídeo só é baixada quando a pessoa entra na sala.
@@ -94,6 +95,12 @@ export default function Home() {
   useEffect(() => {
     if (!stale) sessionStorage.removeItem("sala.reloaded");
   }, [stale]);
+
+  // App de Windows: manda os atalhos globais escolhidos nas Configurações.
+  const keys = useSettings().keys;
+  useEffect(() => {
+    if (isDesktop()) sendKeys(keys);
+  }, [keys]);
 
   // Depois de "Atualizar agora" dentro da sala, volta para ela sozinho.
   const approved = me?.approved;
@@ -216,6 +223,7 @@ export default function Home() {
             Sair da conta
           </button>
         </div>
+        <DesktopLink />
       </div>
       {panels}
     </main>
@@ -299,5 +307,21 @@ function Auth({ onDone }: { onDone: () => void }) {
         </button>
       </form>
     </main>
+  );
+}
+
+// Link do app de Windows no saguão (só no computador, fora do app) e aviso de app desatualizado.
+function DesktopLink() {
+  const [where, setWhere] = useState<"web" | "old" | "none">("none");
+  useEffect(() => {
+    setWhere(isMobile() ? "none" : desktopOutdated() ? "old" : isDesktop() ? "none" : "web");
+  }, []);
+  if (where === "none") return null;
+  return (
+    <a className="desktop-link" href={DESKTOP_DOWNLOAD}>
+      {where === "web"
+        ? "Baixar o app para Windows (atalho de mutar dentro do jogo)"
+        : "Saiu uma versão nova do app. Clique para baixar e instalar por cima."}
+    </a>
   );
 }

@@ -1,0 +1,16 @@
+{
+  "identifier": "dev",
+  "description": "Só na versão de teste (carregada pelo lib.rs): servidor local e comandos de teste.",
+  "windows": ["main"],
+  "remote": {
+    "urls": ["http://localhost:3000/*"]
+  },
+  "permissions": [
+    "allow-set-keys",
+    "allow-set-state",
+    "allow-get-autostart",
+    "allow-set-autostart",
+    "allow-test-report",
+    "allow-test-snapshot"
+  ]
+}

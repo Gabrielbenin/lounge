@@ -9,9 +9,10 @@ Discord particular para um grupo de amigos: sala de voz, chat, compartilhamento 
 - Até 4 transmissões de tela ou câmera lado a lado, com qualidade e FPS ajustáveis.
 - Música do YouTube tocando igual para todos, com fila, busca por nome e links do Spotify.
 - Administrador silencia, deixa sem ouvir e renomeia pessoas na sala.
+- App para Windows com atalhos globais de mutar, ensurdecer e apertar para falar que funcionam dentro do jogo ([desktop/README.md](desktop/README.md)).
 - Atualização automática: versão nova entra sozinha e a pessoa volta para a chamada como estava.
 
-O histórico de versões está em [CHANGELOG.md](CHANGELOG.md), e cada versão tem uma tag (`v1.0` a `v1.22`).
+O histórico de versões está em [CHANGELOG.md](CHANGELOG.md), e cada versão tem uma tag (`v1.0` a `v1.23`).
 
 ## Pilha
 

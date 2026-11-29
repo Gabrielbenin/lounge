@@ -1,0 +1,3 @@
+# Compilador GNU (MinGW): dispensa as ferramentas C++ da Microsoft.
+[toolchain]
+channel = "stable-x86_64-pc-windows-gnu"

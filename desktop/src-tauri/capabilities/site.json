@@ -1,0 +1,15 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "site",
+  "description": "O site do Lounge, aberto na janela do app, pode chamar só estes comandos.",
+  "windows": ["main"],
+  "remote": {
+    "urls": ["https://sala.vitrinii.com.br/*"]
+  },
+  "permissions": [
+    "allow-set-keys",
+    "allow-set-state",
+    "allow-get-autostart",
+    "allow-set-autostart"
+  ]
+}

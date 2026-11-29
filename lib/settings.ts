@@ -19,6 +19,7 @@ export type Settings = {
   noise: "krisp" | "browser" | "off";
   echo: boolean;
   gain: boolean;
+  keys: { mute: string; deafen: string; ptt: string }; // atalhos globais do app de Windows
   gateAuto: boolean; // sensibilidade do microfone automática
   gate: number; // dB em que o microfone abre, quando não é automática (-100 a 0)
   sounds: boolean;
@@ -42,6 +43,7 @@ export const DEFAULTS: Settings = {
   noise: "krisp",
   echo: true,
   gain: true,
+  keys: { mute: "Control+Shift+KeyM", deafen: "Control+Shift+KeyD", ptt: "" },
   gateAuto: true,
   gate: -50,
   sounds: true,
@@ -63,7 +65,12 @@ let current = DEFAULTS;
 if (typeof window !== "undefined") {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? "{}");
-    current = { ...DEFAULTS, ...saved, share: { ...DEFAULTS.share, ...saved.share } };
+    current = {
+      ...DEFAULTS,
+      ...saved,
+      share: { ...DEFAULTS.share, ...saved.share },
+      keys: { ...DEFAULTS.keys, ...saved.keys },
+    };
     // v2: câmera volta para 720p em todo mundo (1080p pesava e atrasava)
     if ((saved.v ?? 1) < 2) current = { ...current, camera: 720 };
     // v3: minimizar o navegador no celular não sai mais da sala por padrão

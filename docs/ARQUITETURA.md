@@ -26,6 +26,8 @@
 | `components/ui.tsx` | `api`, `Icon`, `Volume`, `Avatar`, `Modal`, `Choice`, `Toggle`. |
 | `app/globals.css` | todo o estilo. |
 | `supabase/schema.sql` | tabela, papel e políticas. |
+| `lib/desktop.ts` | ponte com o app de Windows: detecção, atalhos, estado da bandeja, iniciar com o Windows, `DESKTOP_LATEST`. |
+| `desktop/` | app de Windows (Tauri 2, Rust). Veja `desktop/README.md`. |
 
 ## Como funciona
 
@@ -38,4 +40,5 @@
 - **Celular**: `webAudioMix` desligado (volume até 100%), chamada continua em segundo plano, som e microfone são retomados ao voltar para o site.
 - **Microfone (só PC)**: `VoiceProcessor` encadeia Krisp, portão (abre só quando a pessoa fala; automático ou em dB) e limitador em -14 dBFS com ganho descontado: fala normal sai igual, grito sai no máximo ~-10 dBFS. Quem ouve também tem um limitador por voz (`limit` em `Room.tsx`).
 - **Tela**: taxa em `shareBitrate` (1080p60 ≈ 9 Mbps), versão leve fixa em 720p, `degradationPreference` balanced para jogo.
+- **App de Windows**: janela que abre o site no ar, então a interface atualiza a cada publicação; só mudança em `desktop/` pede instalador novo. Atalhos globais (mutar, ensurdecer, apertar para falar) por ganchos de baixo nível, comparando a tecla física, sem engolir a tecla. Bandeja, fechar só esconde, uma instância, iniciar com o Windows. O site detecta o app por `window.__LOUNGE_DESKTOP__`: seção "Aplicativo" nas Configurações só no app, link de download no saguão no navegador do PC e link de atualizar quando `DESKTOP_LATEST` é maior que a versão do app.
 - **Câmera**: VP8, 720p padrão. A própria câmera frontal aparece espelhada só para quem a liga (CSS em `globals.css`).

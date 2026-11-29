@@ -1138,3 +1138,30 @@ video[data-lk-local-participant="true"][data-lk-source="camera"]:not([data-lk-fa
   height: 100%;
   margin: 0;
 }
+
+/* App de Windows: link de download no saguão e gravação de atalhos. */
+.desktop-link {
+  display: block;
+  margin-top: 14px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  text-align: center;
+}
+.key-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+}
+.key-row > span {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+.key-row small {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.key-row > button:first-of-type {
+  min-width: 140px;
+}

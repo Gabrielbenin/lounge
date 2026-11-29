@@ -23,6 +23,7 @@ import {
   ConnectionState,
   DisconnectReason,
   LocalAudioTrack,
+  createLocalAudioTrack,
   RemoteParticipant,
   RemoteTrackPublication,
   RoomEvent,
@@ -46,6 +47,7 @@ import {
   type Share,
 } from "@/lib/settings";
 import { play, setSoundsEnabled } from "@/lib/sounds";
+import { isDesktop, onHotkey, sendState } from "@/lib/desktop";
 import { MusicPanel, parseMusic } from "./Music";
 import { Avatar, Choice, Icon, Modal, Toggle, Volume, api } from "./ui";
 
@@ -131,7 +133,8 @@ export default function Room({
       token={conn.token}
       serverUrl={conn.url}
       connect
-      audio={!resume.muted}
+      // Apertar para falar (app de Windows): entra mudo, a tecla abre o microfone.
+      audio={!resume.muted && !(isDesktop() && s.keys.ptt)}
       video={false}
       options={options}
       onDisconnected={(reason) => {
@@ -186,7 +189,9 @@ function Inside({
   const micBeforeDeaf = useRef(false);
   // O que a pessoa escolheu para o microfone. Serve para religar depois que o celular
   // corta o áudio do navegador (outro app tocando som), sem religar o que ela mesma desligou.
-  const wantMic = useRef(!resume.muted);
+  const pttMode = () => isDesktop() && !!s.keys.ptt;
+  const wantMic = useRef(!resume.muted && !pttMode());
+  const pttBlocked = useRef(false); // atalho de silenciar no modo apertar para falar
   const [chatOpen, setChatOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [picked, setPicked] = useState<string[] | null>(null);
@@ -267,10 +272,63 @@ function Inside({
       muted: !isMicrophoneEnabled,
       deaf,
     });
+    sendState({ inCall: true, muted: !isMicrophoneEnabled, deaf });
     return () => {
       live.sharing = false;
     };
   }, [isScreenShareEnabled, isCameraEnabled, isMicrophoneEnabled, deaf]);
+  useEffect(
+    () => () => {
+      sendState({ inCall: false, muted: false, deaf: false });
+    },
+    [],
+  );
+
+  // Atalhos globais do app de Windows: funcionam com o jogo em primeiro plano.
+  const pttModeRef = useRef(pttMode);
+  pttModeRef.current = pttMode;
+  const toggleMicRef = useRef(toggleMic);
+  toggleMicRef.current = toggleMic;
+  useEffect(
+    () =>
+      onHotkey((action) => {
+        const mic = (on: boolean) => {
+          wantMic.current = on;
+          room.localParticipant.setMicrophoneEnabled(on).catch(() => {});
+        };
+        if (action === "mute" && pttModeRef.current()) {
+          // Apertar para falar: o microfone já fica fechado; silenciar trava a tecla de falar.
+          pttBlocked.current = !pttBlocked.current;
+          play(pttBlocked.current ? "mute" : "unmute");
+          if (pttBlocked.current) mic(false);
+        } else if (action === "mute") toggleMicRef.current();
+        if (action === "deafen") toggleDeafRef.current();
+        if (action === "ptt-up") {
+          micBeforeDeaf.current = false; // ficar sem ouvir no meio da fala não reabre ao voltar
+          mic(false);
+        }
+        if (action === "ptt-down" && !deafRef.current && !pttBlocked.current) mic(true);
+      }),
+    [room],
+  );
+
+  useEffect(() => {
+    if (!pttMode()) return;
+    let dead = false;
+    const warm = async () => {
+      if (dead || room.localParticipant.getTrackPublication(Track.Source.Microphone)) return;
+      const track = await createLocalAudioTrack(room.options.audioCaptureDefaults);
+      if (dead) return track.stop();
+      await track.mute();
+      await room.localParticipant.publishTrack(track, { source: Track.Source.Microphone });
+    };
+    if (room.state === ConnectionState.Connected) warm().catch(() => {});
+    else room.once(RoomEvent.Connected, () => warm().catch(() => {}));
+    return () => {
+      dead = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [room]);
 
   // Depois de uma atualização automática: volta surdo e com a câmera ligada, se estava assim.
   const restore = useRef(() => {

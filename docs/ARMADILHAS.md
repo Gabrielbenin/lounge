@@ -13,6 +13,21 @@
 - **Eco ao compartilhar a tela inteira.** Resolvido com `restrictOwnAudio: true` no áudio da tela.
 - **Subdomínio caía no site Vitrinii** (curinga `*.vitrinii.com.br`). O domínio precisa estar adicionado no projeto `sala`.
 
+## App de Windows
+
+- **Compilador GNU não aceita `cdylib`/`staticlib`** ("export ordinal too large"). No `Cargo.toml`, `crate-type` fica só `["rlib"]`.
+- **Aviso ".rsrc merge failure: multiple non-default manifests"** do linker GNU. Até agora inofensivo.
+- **Tecla simulada (`SendInput`) com a janela do Lounge em foco** pode não chegar no gancho. Teste automático de atalho deixa o foco em outra janela.
+- **`test_snapshot` não mostra `<dialog>`** (camada superior): a captura do WebView2 (CapturePreview) não inclui.
+- **Instalador sem assinatura**: o Windows mostra "O Windows protegeu o computador". Clique em "Mais informações" e "Executar assim mesmo".
+- **Memória**: o WebView2 usa uns 300 MB; o processo do app, uns 27 MB.
+- **Jogo rodando como administrador**: o Windows não entrega as teclas para o gancho de um programa comum. Os atalhos só funcionam se o Lounge também rodar como administrador. Limite do Windows.
+- **Tecla solta sem aviso** (tela de bloqueio, Ctrl+Alt+Del, janela de administrador em foco): o gancho não vê a tecla subir. A cada 250 ms o app confere o estado real (`release_stale`) para o apertar para falar não ficar preso aberto.
+- **O Windows desliga em silêncio gancho lento**: a thread dos atalhos roda em prioridade máxima e religa os ganchos a cada ~2 min.
+- **Atalhos de navegador desligados no app** (F5, Ctrl+R, Alt+Seta, botões laterais do mouse): recarregar ou voltar derrubava a chamada.
+- **Links em nova janela** (target=_blank, window.open) abrem no navegador padrão (`on_new_window`); sem isso o WebView2 os ignorava.
+- **Combinações que o Windows troca** (Ctrl+Pause, Alt+PrintScreen, Shift+teclado numérico) são recusadas na gravação do atalho.
+
 ## Decisões do dono (não refazer)
 
 - Nivelador de voz automático: testado e removido, ficou ruim.

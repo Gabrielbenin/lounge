@@ -14,6 +14,10 @@ Domínio `sala.vitrinii.com.br` já está ligado ao projeto `sala` (escopo `vitr
 
 Antes de publicar: entrada nova no topo de `lib/changelog.ts`. Depois de publicar, os amigos recebem a versão sozinhos em até 1 minuto.
 
+## App de Windows
+
+Mudanças só no site chegam no app sozinhas. Mudança em `desktop/` pede instalador novo: preparar o PC, gerar, testar e publicar estão em [desktop/README.md](../desktop/README.md).
+
 ## Variáveis
 
 `.env.local` (fora do git): `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_APP_JWT`, `SESSION_SECRET`, mais `LIVEKIT_ROOM=teste` só local. As 7 primeiras estão no ambiente de produção da Vercel. Nunca imprima os valores.

@@ -2,6 +2,12 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.23 — 28/11/2026
+
+- App para Windows: atalhos de silenciar, parar de ouvir e apertar para falar que funcionam dentro do jogo.
+- No app, fechar a janela não sai da chamada: ela fica no ícone perto do relógio.
+- No app, o microfone e a câmera não pedem permissão toda vez.
+
 ## 1.22 — 28/11/2026
 
 - Ajustes internos.

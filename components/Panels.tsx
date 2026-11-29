@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { onMicLevel, type MicLevel } from "@/lib/voice";
+import { comboFrom, comboLabel, getAutostart, isDesktop, sendKeys, setAutostart } from "@/lib/desktop";
 import { useMediaDeviceSelect } from "@livekit/components-react";
 import { CHANGELOG } from "@/lib/changelog";
 import { DEFAULTS, setSettings, useSettings } from "@/lib/settings";
@@ -145,6 +146,8 @@ export function SettingsDialog({
           <p className="muted">Ruído, eco e volume automático valem ao entrar na sala de novo.</p>
         )}
       </section>
+
+      <AppSection />
 
       <section>
         <h3>Desempenho e internet</h3>
@@ -380,6 +383,124 @@ function Sensitivity({ inRoom }: { inRoom: boolean }) {
               ? "Fale normal e veja a barra ficar verde."
               : "Arraste para a direita se o som do jogo abre o microfone; para a esquerda se cortar sua voz."}
       </small>
+    </div>
+  );
+}
+
+// Só no app de Windows: atalhos globais e abrir junto com o Windows.
+function AppSection() {
+  const s = useSettings();
+  const [desktop, setDesktop] = useState(false);
+  const [autostart, setAuto] = useState(false);
+  const [recording, setRecording] = useState<Name | null>(null);
+  useEffect(() => {
+    setDesktop(isDesktop());
+    if (isDesktop()) getAutostart().then(setAuto);
+  }, []);
+  // Enquanto grava, os atalhos ficam desligados no app: apertar o atalho atual não silencia ninguém.
+  const keysRef = useRef(s.keys);
+  keysRef.current = s.keys;
+  useEffect(() => {
+    if (!isDesktop()) return;
+    sendKeys(recording ? { mute: "", deafen: "", ptt: "" } : keysRef.current);
+  }, [recording]);
+  if (!desktop) return null;
+  // A mesma tecla não fica em duas ações: a outra perde o atalho.
+  const setKey = (name: Name) => (combo: string) => {
+    const keys = { ...s.keys };
+    for (const other of Object.keys(keys) as Name[]) if (combo && keys[other] === combo) keys[other] = "";
+    keys[name] = combo;
+    setSettings({ keys });
+    setRecording(null);
+  };
+  const rec = (name: Name) => ({
+    recording: recording === name,
+    onRecord: (on: boolean) => setRecording(on ? name : null),
+  });
+  return (
+    <section>
+      <h3>Aplicativo</h3>
+      <p className="muted">Os atalhos funcionam em qualquer lugar do Windows, até dentro do jogo.</p>
+      <KeyRecorder label="Silenciar microfone" value={s.keys.mute} onChange={setKey("mute")} {...rec("mute")} />
+      <KeyRecorder label="Parar de ouvir" value={s.keys.deafen} onChange={setKey("deafen")} {...rec("deafen")} />
+      <KeyRecorder
+        label="Apertar para falar"
+        hint="Com uma tecla aqui, você entra mudo e só fala enquanto segura. Vale ao entrar na sala."
+        value={s.keys.ptt}
+        onChange={setKey("ptt")}
+        {...rec("ptt")}
+      />
+      <Toggle
+        label="Abrir junto com o Windows"
+        hint="Abre escondido no ícone perto do relógio."
+        checked={autostart}
+        onChange={(on) => {
+          setAuto(on);
+          setAutostart(on);
+        }}
+      />
+    </section>
+  );
+}
+
+// Botão que grava um atalho: clica, aperta a tecla (ou botão lateral do mouse). Esc cancela.
+type Name = "mute" | "deafen" | "ptt";
+
+function KeyRecorder({
+  label,
+  hint,
+  value,
+  onChange,
+  recording,
+  onRecord,
+}: {
+  label: string;
+  hint?: string;
+  value: string;
+  onChange: (combo: string) => void;
+  recording: boolean;
+  onRecord: (on: boolean) => void;
+}) {
+  const setRecording = onRecord;
+  useEffect(() => {
+    if (!recording) return;
+    const done = (combo: string | null) => {
+      if (combo !== null) onChange(combo);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.code === "Escape") return setRecording(false);
+      done(comboFrom(e));
+    };
+    const onMouse = (e: MouseEvent) => {
+      const combo = comboFrom(e);
+      if (combo === null) return;
+      e.preventDefault();
+      done(combo);
+    };
+    window.addEventListener("keydown", onKey, true);
+    window.addEventListener("mousedown", onMouse, true);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("mousedown", onMouse, true);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [recording]);
+  return (
+    <div className="key-row">
+      <span>
+        {label}
+        {hint && <small>{hint}</small>}
+      </span>
+      <button className={recording ? "primary" : undefined} onClick={() => setRecording(!recording)}>
+        {recording ? "Aperte a tecla…" : comboLabel(value)}
+      </button>
+      {value && !recording && (
+        <button className="ghost" aria-label={"Tirar atalho de " + label} onClick={() => onChange("")}>
+          Tirar
+        </button>
+      )}
     </div>
   );
 }
