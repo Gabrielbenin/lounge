@@ -735,22 +735,13 @@ body:has(> .overlay) {
   padding: 8px;
 }
 
-/* Animações desligadas nas configurações ou pelo sistema */
+/* Animações desligadas nas Configurações (Desempenho → Animações) */
 :root[data-motion="off"] *,
 :root[data-motion="off"] *::before,
 :root[data-motion="off"] *::after,
 :root[data-motion="off"] ::backdrop {
   animation: none !important;
   transition: none !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after,
-  ::backdrop {
-    animation: none !important;
-    transition: none !important;
-  }
 }
 
 .stage-idle {
@@ -1201,4 +1192,87 @@ video[data-lk-local-participant="true"][data-lk-source="camera"]:not([data-lk-fa
   display: inline-block;
   margin-top: 8px;
   color: var(--muted);
+}
+
+/* Profundidade nos botões, estilo app nativo: sombra suave, sobem um pouco no hover, afundam
+   no clique (rápido) e voltam com uma molinha. Só transform, opacity e sombra: roda liso em
+   telas de 144 Hz. */
+:root {
+  --spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --shadow-rest: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 1px 2px rgb(0 0 0 / 0.35), 0 4px 12px -4px rgb(0 0 0 / 0.45);
+  --shadow-lift: 0 1px 0 rgb(255 255 255 / 0.07) inset, 0 2px 4px rgb(0 0 0 / 0.3), 0 10px 22px -8px rgb(0 0 0 / 0.55);
+  --shadow-sunk: 0 2px 5px rgb(0 0 0 / 0.45) inset, 0 0 0 rgb(0 0 0 / 0);
+}
+button,
+.button {
+  box-shadow: var(--shadow-rest);
+  transition:
+    transform 0.34s var(--spring),
+    box-shadow 0.26s var(--ease),
+    background-color 0.2s var(--ease),
+    border-color 0.2s var(--ease),
+    color 0.2s var(--ease),
+    filter 0.2s var(--ease);
+}
+.ghost {
+  box-shadow: none;
+}
+@media (hover: hover) {
+  button:not(:disabled):hover,
+  .button:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-lift);
+  }
+  .ghost:not(:disabled):hover {
+    box-shadow: none;
+    background: color-mix(in oklab, var(--text) 6%, transparent);
+  }
+  .primary:not(:disabled):hover {
+    filter: brightness(1.08);
+  }
+}
+button:not(:disabled):active,
+.button:active {
+  transform: translateY(1px) scale(0.96);
+  box-shadow: var(--shadow-sunk);
+  filter: brightness(0.94);
+  transition-duration: 0.07s, 0.07s, 0.1s, 0.1s, 0.1s, 0.07s;
+}
+.ghost:not(:disabled):active {
+  box-shadow: none;
+}
+/* Barra da chamada: botões redondos com sombra própria e pressão mais funda. */
+.dock {
+  box-shadow: 0 12px 32px -10px rgb(0 0 0 / 0.6), 0 1px 0 rgb(255 255 255 / 0.04) inset;
+}
+@media (hover: hover) {
+  .dock button:not(:disabled):hover {
+    transform: translateY(-2px);
+  }
+}
+.dock button:not(:disabled):active {
+  transform: translateY(1px) scale(0.92);
+}
+/* Interruptores: a bolinha desliza com mola. */
+.toggle input::before,
+.toggle input::after {
+  transition: transform 0.36s var(--spring), background-color 0.2s var(--ease);
+}
+/* Janelas (Configurações, Painel, Novidades): fundo escurece suave. */
+.modal::backdrop {
+  animation: fade 0.25s var(--ease) both;
+}
+/* Linhas e botões planos (lista de pessoas, setinha das barras): sem sombra nem pulo, só um aperto leve. */
+.person-button,
+.bars-show {
+  box-shadow: none !important;
+}
+@media (hover: hover) {
+  .person-button:hover,
+  .bars-show:hover {
+    transform: none;
+  }
+}
+.person-button:active {
+  transform: scale(0.985);
 }

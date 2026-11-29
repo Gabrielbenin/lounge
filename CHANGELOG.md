@@ -2,6 +2,11 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.26 — 29/11/2026
+
+- Botões com sombra: sobem de leve ao passar o mouse e afundam no clique, voltando com uma molinha.
+- Animações ligadas mesmo com os efeitos de animação do Windows desligados. Para desligar, use Configurações → Animações.
+
 ## 1.25 — 29/11/2026
 
 - App 0.1.4: abre com um barquinho no mar, e uma onda leva ao saguão. Leva uns 2,5 segundos.

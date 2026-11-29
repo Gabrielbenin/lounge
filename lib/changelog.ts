@@ -2,6 +2,14 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.26",
+    date: "29/11/2026",
+    changes: [
+      "Botões com sombra: sobem de leve ao passar o mouse e afundam no clique, voltando com uma molinha.",
+      "Animações ligadas mesmo com os efeitos de animação do Windows desligados. Para desligar, use Configurações → Animações.",
+    ],
+  },
+  {
     version: "1.25",
     date: "29/11/2026",
     changes: [

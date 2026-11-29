@@ -36,6 +36,7 @@
 
 ## Decisões do dono (não refazer)
 
+- Animações não obedecem o "reduzir animações" do Windows (o PC do dono vem com isso ligado e o site ficava sem nenhuma animação). Quem quiser desliga em Configurações → Animações (`data-motion`).
 - Nivelador de voz automático: testado e removido, ficou ruim.
 - Sair da sala ao esconder o navegador no celular: desligado por padrão. A chamada deve continuar em segundo plano.
 - Vídeo da música não aparece, só os controles.
