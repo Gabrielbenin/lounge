@@ -2,6 +2,10 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.28 — 29/11/2026
+
+- Tela sem qualidade automática (ela escolhia 720p 30 fps): já vem no máximo, resolução original e 60 fps. Dá para trocar na janela de compartilhar.
+
 ## 1.27 — 29/11/2026
 
 - Administrador pode trocar a senha de alguém pelo Painel (botão Trocar senha); também desfaz o bloqueio de 15 minutos.

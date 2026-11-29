@@ -3,7 +3,6 @@
 import { useSyncExternalStore } from "react";
 
 export type Share = {
-  mode: "auto" | "manual";
   height: number; // 0 = resolução original da tela
   fps: number;
   hint: "motion" | "detail";
@@ -48,14 +47,14 @@ export const DEFAULTS: Settings = {
   gate: -50,
   sounds: true,
   camera: 720,
-  v: 3,
+  v: 4,
   leaveHidden: false,
   music: 50,
   hideBars: false,
   master: 100,
   volumes: {},
   screenVolumes: {},
-  share: { mode: "auto", height: 1080, fps: 30, hint: "motion", audio: true },
+  share: { height: 0, fps: 60, hint: "motion", audio: true }, // 0 = resolução original
 };
 
 const KEY = "sala.settings";
@@ -75,7 +74,9 @@ if (typeof window !== "undefined") {
     if ((saved.v ?? 1) < 2) current = { ...current, camera: 720 };
     // v3: minimizar o navegador no celular não sai mais da sala por padrão
     if ((saved.v ?? 1) < 3) current = { ...current, leaveHidden: false };
-    current.v = 3;
+    // v4: acabou a qualidade automática da tela (escolhia 720p 30 fps); todo mundo no máximo
+    if ((saved.v ?? 1) < 4) current = { ...current, share: { ...current.share, height: 0, fps: 60 } };
+    current.v = 4;
     // versão antiga guardava "noise" como ligado/desligado
     if (typeof current.noise !== "string") current.noise = current.noise ? "krisp" : "off";
   } catch {
@@ -165,23 +166,6 @@ export function deviceId() {
 }
 
 export const isMobile = () => /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
-
-// Escolhe a transmissão pelo que o navegador informa do aparelho.
-// shortcut: usa a velocidade de download como pista da de upload (o navegador não mede upload);
-// se a escolha errar muito, medir de verdade com um teste curto antes de transmitir.
-export function autoShare() {
-  const nav = navigator as Navigator & {
-    deviceMemory?: number;
-    connection?: { downlink?: number };
-  };
-  const cores = nav.hardwareConcurrency ?? 4;
-  const memory = nav.deviceMemory ?? 8;
-  const mbps = nav.connection?.downlink ?? 10;
-  if (cores >= 8 && memory >= 8 && mbps >= 5) return { height: 1080, fps: 60 };
-  if (cores >= 6 && memory >= 4 && mbps >= 3) return { height: 1080, fps: 30 };
-  if (cores >= 4 && mbps >= 1.5) return { height: 720, fps: 30 };
-  return { height: 480, fps: 15 };
-}
 
 // Taxas da câmera: acima disso ela atrasa em internet comum.
 export const CAMERA = {

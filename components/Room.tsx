@@ -37,7 +37,6 @@ import {
 } from "livekit-client";
 import {
   CAMERA,
-  autoShare,
   isMobile,
   live,
   setSettings,
@@ -548,7 +547,7 @@ function Inside({
   async function startShare() {
     setShareOpen(false);
     setError("");
-    const { height, fps } = s.share.mode === "auto" ? autoShare() : s.share;
+    const { height, fps } = s.share;
     try {
       await localParticipant.setScreenShareEnabled(
         true,
@@ -1149,48 +1148,33 @@ function Chat({ chat, onClose }: { chat: ReturnType<typeof useChat>; onClose: ()
 
 function ShareDialog({ onClose, onStart }: { onClose: () => void; onStart: () => void }) {
   const { share } = useSettings();
-  const auto = autoShare();
   const set = (patch: Partial<Share>) => setSettings({ share: { ...share, ...patch } });
-  const { height, fps } = share.mode === "auto" ? auto : share;
+  const { height, fps } = share;
 
   return (
     <Modal title="Compartilhar tela" onClose={onClose}>
       <Choice
-        label="Qualidade"
-        value={share.mode}
+        label="Resolução"
+        value={share.height}
         options={[
-          ["auto", `Automática (${auto.height}p, ${auto.fps} fps)`],
-          ["manual", "Escolher"],
+          [480, "480p"],
+          [720, "720p"],
+          [1080, "1080p"],
+          [1440, "1440p"],
+          [0, "Original (máximo)"],
         ]}
-        hint="A automática escolhe pelo seu aparelho e pela sua internet."
-        onChange={(mode) => set({ mode })}
+        onChange={(height) => set({ height })}
       />
-      {share.mode === "manual" && (
-        <>
-          <Choice
-            label="Resolução"
-            value={share.height}
-            options={[
-              [480, "480p"],
-              [720, "720p"],
-              [1080, "1080p"],
-              [1440, "1440p"],
-              [0, "Original"],
-            ]}
-            onChange={(height) => set({ height })}
-          />
-          <Choice
-            label="Quadros por segundo"
-            value={share.fps}
-            options={[
-              [15, "15"],
-              [30, "30"],
-              [60, "60"],
-            ]}
-            onChange={(fps) => set({ fps })}
-          />
-        </>
-      )}
+      <Choice
+        label="Quadros por segundo"
+        value={share.fps}
+        options={[
+          [15, "15"],
+          [30, "30"],
+          [60, "60"],
+        ]}
+        onChange={(fps) => set({ fps })}
+      />
       <Choice
         label="Prioridade"
         value={share.hint}
