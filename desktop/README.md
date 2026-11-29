@@ -62,7 +62,9 @@ node --env-file=../.env.local release.mjs 0.1.4 "O que mudou"
 
 Ele troca a versão em `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` e `package.json`, compila o instalador assinado e cria o release `desktop-v<versão>` no GitHub com `Lounge-Setup.exe` e `latest.json`. Depois faça o commit da troca de versão.
 
-**Atualização automática:** o app instalado lê `releases/latest/download/latest.json` ao abrir e a cada 10 minutos. Achando versão nova, baixa, reinstala em silêncio e reabre; a página volta para a sala como a pessoa estava (`__loungeBeforeUpdate` em `lib/settings.ts`). Quem está transmitindo tela só é atualizado ao parar. Só a versão final procura atualização; a de teste não.
+**Atualização automática:** o app instalado lê `releases/latest/download/latest.json` ao abrir e a cada 10 minutos. Achando versão nova, baixa na hora, mas só reinstala quando a pessoa não está em chamada (a partir da 0.1.4). Reinstalar leva uns 6 segundos e reabre sozinho; se acontecer com a página na sala, ela volta para a chamada como estava (`__loungeBeforeUpdate` em `lib/settings.ts`). O `release.mjs` também só publica com a sala vazia (`--agora` pula a espera), porque a 0.1.2 e a 0.1.3 reinstalam na hora, mesmo em chamada. Só a versão final procura atualização; a de teste não.
+
+**Backup da chave:** cópia do arquivo da chave no OneDrive (pasta "Lounge backup"); a senha fica no repositório privado `Gabrielbenin/lounge-backup`. Separados de propósito.
 
 **Assinatura:** cada versão é assinada com a chave `%USERPROFILE%.taurilounge-updater.key` (senha `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` no `.env.local`). A chave pública fica em `tauri.conf.json`. **Sem essa chave não dá para publicar atualização**: guarde uma cópia do arquivo e da senha num lugar seguro. Se perder, gere outra e todo mundo reinstala uma vez pelo link.
 

@@ -59,7 +59,7 @@ fn set_keys(keys: hotkeys::Keys) {
 
 #[tauri::command]
 fn set_state(app: AppHandle, state: CallState) {
-    updates::SHARING.store(state.sharing, std::sync::atomic::Ordering::Relaxed);
+    updates::BUSY.store(state.in_call || state.sharing, std::sync::atomic::Ordering::Relaxed);
     let tip = if !state.in_call {
         "Lounge".to_string()
     } else if state.deaf {

@@ -1,8 +1,8 @@
 //! Atualização automática do app: quando sai versão nova no GitHub, baixa, reinstala e reabre.
 //!
-//! Confere ao abrir e a cada 10 minutos. Quem está transmitindo a tela só é atualizado ao parar.
-//! Antes de reinstalar, a página guarda como a pessoa estava na sala (mudo, câmera) e volta
-//! sozinha para a chamada quando o app reabre.
+//! Confere ao abrir e a cada 10 minutos e baixa na hora, mas só reinstala fora de chamada: quem
+//! está na sala é atualizado quando sai (reinstalar leva ~6 s, e ninguém cai no meio do jogo).
+//! Se mesmo assim reinstalar com a página na sala, ela guarda o estado e volta sozinha.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
@@ -10,8 +10,8 @@ use std::time::Duration;
 use tauri::{AppHandle, Manager};
 use tauri_plugin_updater::UpdaterExt;
 
-/// A página avisa por `set_state` se está transmitindo a tela.
-pub static SHARING: AtomicBool = AtomicBool::new(false);
+/// A página avisa por `set_state` se está numa chamada.
+pub static BUSY: AtomicBool = AtomicBool::new(false);
 
 pub fn start(app: AppHandle) {
     std::thread::Builder::new()
@@ -28,7 +28,7 @@ pub fn start(app: AppHandle) {
 async fn check(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     let Some(update) = app.updater()?.check().await? else { return Ok(()) };
     let bytes = update.download(|_, _| {}, || {}).await?;
-    while SHARING.load(Ordering::Relaxed) {
+    while BUSY.load(Ordering::Relaxed) {
         std::thread::sleep(Duration::from_secs(15));
     }
     if let Some(w) = app.get_webview_window("main") {

@@ -10,10 +10,11 @@
 
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 
-const [version, notes = "Melhorias no app."] = process.argv.slice(2);
+const [version, notes = "Melhorias no app."] = process.argv.slice(2).filter((a) => a !== "--agora");
 if (!/^\d+\.\d+\.\d+$/.test(version ?? "")) throw new Error("use: release.mjs 0.1.3 \"o que mudou\"");
 if (!process.env.TAURI_SIGNING_PRIVATE_KEY_PASSWORD) throw new Error("falta TAURI_SIGNING_PRIVATE_KEY_PASSWORD no .env.local");
 
@@ -39,6 +40,24 @@ const env = {
   TAURI_SIGNING_PRIVATE_KEY: path.join(os.homedir(), ".tauri/lounge-updater.key"),
 };
 execFileSync("npx", ["tauri", "build"], { cwd: here, env, stdio: "inherit", shell: true });
+
+// Só publica com a sala vazia: apps antigos (0.1.2 e 0.1.3) reinstalam na hora, mesmo em chamada.
+// "--agora" pula a espera.
+if (!process.argv.includes("--agora")) {
+  const require = createRequire(path.join(here, "../package.json"));
+  const { RoomServiceClient } = require("livekit-server-sdk");
+  const rooms = new RoomServiceClient(
+    process.env.LIVEKIT_URL.replace(/^wss?:/, "https:"),
+    process.env.LIVEKIT_API_KEY,
+    process.env.LIVEKIT_API_SECRET,
+  );
+  for (;;) {
+    const people = await rooms.listParticipants("sala").catch(() => []);
+    if (!people.length) break;
+    console.log(`${new Date().toLocaleTimeString()} sala com ${people.length}: esperando esvaziar para publicar`);
+    await new Promise((r) => setTimeout(r, 60_000));
+  }
+}
 
 const bundle = path.join(tauri, "target/release/bundle/nsis");
 const setup = path.join(bundle, `Lounge_${version}_x64-setup.exe`);
