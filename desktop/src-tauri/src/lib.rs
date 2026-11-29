@@ -4,6 +4,7 @@
 //! nova do site chega no app sozinha.
 
 mod hotkeys;
+mod metrics;
 mod updates;
 #[cfg(windows)]
 mod webview;
@@ -28,6 +29,45 @@ fn site_url() -> String {
         return url;
     }
     SITE.to_string()
+}
+
+/// Tela de abertura (dist/splash.html), servida pelo próprio app.
+fn is_splash(url: &tauri::Url) -> bool {
+    url.host_str() == Some("tauri.localhost") || url.scheme() == "tauri"
+}
+
+#[derive(serde::Serialize)]
+struct Startup {
+    action: &'static str,
+    url: String,
+    version: Option<String>,
+}
+
+/// A tela de abertura pergunta o que fazer: abrir o site ou esperar a atualização.
+#[tauri::command]
+async fn startup(app: AppHandle) -> Startup {
+    #[cfg(not(debug_assertions))]
+    {
+        let found = updates::check_now(&app).await;
+        metrics::mark("conferiu atualização");
+        if let Some(update) = found {
+            let version = update.version.clone();
+            let handle = app.clone();
+            tauri::async_runtime::spawn(async move {
+                if let Err(e) = updates::install(handle.clone(), update).await {
+                    // Não deu para atualizar (internet caiu?): segue para o site com a versão atual.
+                    eprintln!("lounge: atualização falhou: {e}");
+                    if let Some(w) = handle.get_webview_window("main") {
+                        let _ = w.eval(format!("location.replace({:?})", site_url()));
+                    }
+                }
+            });
+            return Startup { action: "update", url: site_url(), version: Some(version) };
+        }
+        updates::start_loop(app.clone());
+    }
+    let _ = &app;
+    Startup { action: "go", url: site_url(), version: None }
 }
 
 fn same_origin(url: &tauri::Url) -> bool {
@@ -219,6 +259,7 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
 }
 
 pub fn run() {
+    metrics::begin();
     // Atalhos globais numa thread própria, ligados antes da janela abrir.
     let (tx, rx) = std::sync::mpsc::channel::<hotkeys::Action>();
     hotkeys::start(tx);
@@ -235,14 +276,14 @@ pub fn run() {
                 .with_state_flags(StateFlags::all() & !StateFlags::VISIBLE)
                 .build(),
         )
-        .invoke_handler(tauri::generate_handler![set_keys, set_state, get_autostart, set_autostart, test_report, test_snapshot, overlay, overlay_state, overlay_people])
+        .invoke_handler(tauri::generate_handler![set_keys, set_state, get_autostart, set_autostart, test_report, test_snapshot, startup, overlay, overlay_state, overlay_people])
         .setup(|app| {
             let handle = app.handle().clone();
             // Versão de teste: libera o servidor local e os comandos de teste.
             #[cfg(debug_assertions)]
             app.add_capability(include_str!("../capabilities-dev/dev.json"))?;
-            let url: tauri::Url = site_url().parse()?;
-            let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(url));
+            // Abre na tela de abertura (barquinho); ela confere atualização e leva ao site.
+            let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("splash.html".into()));
             // Só na versão de teste: roteiro de teste injetado em todo carregamento de página.
             #[cfg(debug_assertions)]
             let builder = match std::env::var("LOUNGE_TEST_SCRIPT") {
@@ -253,17 +294,36 @@ pub fn run() {
                 .title("Lounge")
                 .inner_size(1280.0, 800.0)
                 .min_inner_size(880.0, 600.0)
+                // Cor do céu da tela de abertura: a janela já nasce azul, sem piscar cinza.
+                .background_color(tauri::window::Color(10, 21, 48, 255))
                 .visible(false)
                 // A página reconhece o app por esta marca (lib/desktop.ts no site). Os botões
                 // laterais do mouse não voltam página (sairia da chamada); servem de atalho.
                 .initialization_script(format!(
-                    "window.__LOUNGE_DESKTOP__ = {VERSION:?};                     for (const t of ['mousedown', 'mouseup']) addEventListener(t, e => {{ if (e.button === 3 || e.button === 4) e.preventDefault(); }}, true);"
+                    "window.__LOUNGE_DESKTOP__ = {VERSION:?}; window.__LOUNGE_SITE__ = {:?}; \
+                     for (const t of ['mousedown', 'mouseup']) addEventListener(t, e => {{ if (e.button === 3 || e.button === 4) e.preventDefault(); }}, true);",
+                    site_url()
                 ))
+                // Tempo de abertura: tela do barquinho pronta e site carregado.
+                .on_page_load(|window, payload| {
+                    if payload.event() != tauri::webview::PageLoadEvent::Finished {
+                        return;
+                    }
+                    if is_splash(payload.url()) {
+                        metrics::mark("tela de abertura");
+                        // Só aparece com o barquinho pronto: antes disso a janela ficaria cinza.
+                        if !std::env::args().any(|a| a == "--hidden") {
+                            let _ = window.show();
+                        }
+                    } else if same_origin(payload.url()) {
+                        metrics::finish(window.app_handle(), "site carregado");
+                    }
+                })
                 // Chamada continua normal com a janela escondida no ícone do relógio.
                 .background_throttling(tauri::utils::config::BackgroundThrottlingPolicy::Disabled)
                 // Links para fora do site abrem no navegador, não dentro do app.
                 .on_navigation(|url| {
-                    if same_origin(url) || url.scheme() == "about" {
+                    if same_origin(url) || is_splash(url) || url.scheme() == "about" {
                         return true;
                     }
                     if matches!(url.scheme(), "http" | "https") {
@@ -283,16 +343,20 @@ pub fn run() {
             #[cfg(windows)]
             webview::setup(&window);
 
-            // Aberto pelo Windows ao ligar o PC: começa escondido no ícone do relógio.
+            // A janela aparece quando a tela de abertura carrega (on_page_load). Reserva: se ela
+            // não carregar em 3 s, mostra assim mesmo. Aberto pelo Windows (--hidden): fica escondido.
             if !std::env::args().any(|a| a == "--hidden") {
-                window.show()?;
+                let w = window.clone();
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_secs(3));
+                    if !w.is_visible().unwrap_or(true) {
+                        let _ = w.show();
+                    }
+                });
             }
 
             build_tray(&handle)?;
 
-            // Versão final: procura atualização ao abrir e a cada 10 minutos.
-            #[cfg(not(debug_assertions))]
-            updates::start(handle.clone());
 
 
             std::thread::spawn(move || {

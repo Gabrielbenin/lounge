@@ -2,6 +2,12 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.25 — 29/11/2026
+
+- App 0.1.4: abre com um barquinho no mar, e uma onda leva ao saguão. Leva uns 2,5 segundos.
+- App: atualiza ao abrir, antes de entrar na sala. Com o app aberto, só atualiza fora de chamada.
+- Instalar o app ficou mais fácil: um comando no PowerShell instala e abre, sem aviso do Windows.
+
 ## 1.24 — 29/11/2026
 
 - App para Windows 0.1.1: a sobreposição (botão de camadas) abre uma janela pequena sempre por cima com quem está falando.

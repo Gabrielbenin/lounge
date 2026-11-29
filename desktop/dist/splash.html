@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<title>Lounge</title>
+<style>
+  /* Abertura do app: barquinho no mar enquanto confere atualização; depois uma onda cobre a
+     tela com a cor de fundo do site e o saguão aparece por baixo, sem piscar. */
+  :root {
+    --sky-top: #0a1530;
+    --sky-low: #16305e;
+    --site-bg: #060a13; /* --bg do site (app/globals.css) */
+    color-scheme: dark;
+  }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--site-bg); }
+  body {
+    font: 15px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    color: #e6edf7;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-low) 62%, #1b3a70 100%);
+    -webkit-font-smoothing: antialiased;
+  }
+  .moon {
+    position: absolute; top: 14%; right: 18%; width: 64px; height: 64px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 38%, #f4f7ff, #c9d8f5 60%, #9db6e6);
+    box-shadow: 0 0 60px 12px rgba(160, 190, 255, 0.18);
+    opacity: 0; animation: fade 0.8s ease-out 0.1s forwards;
+  }
+  .brand {
+    position: absolute; left: 0; right: 0; top: 30%; text-align: center;
+    opacity: 0; transform: translateY(6px); animation: rise 0.7s cubic-bezier(.2,.7,.2,1) 0.15s forwards;
+  }
+  .brand h1 { margin: 0; font-size: 44px; font-weight: 700; letter-spacing: 0.02em; }
+  .brand p { margin: 8px 0 0; font-size: 13px; color: #9fb4d8; min-height: 18px; transition: opacity 0.3s; }
+  .sea { position: absolute; left: 0; right: 0; bottom: 0; height: 42%; }
+  .wave { position: absolute; left: 0; bottom: 0; width: 200%; height: 100%; }
+  .w1 { animation: drift 9s linear infinite; opacity: 0.55; bottom: 22%; }
+  .w2 { animation: drift 6.5s linear infinite reverse; opacity: 0.8; bottom: 10%; }
+  .w3 { animation: drift 4.8s linear infinite; }
+  .boat {
+    position: absolute; left: calc(50% - 46px); bottom: calc(88% - 6px); width: 92px;
+    animation: bob 3.2s ease-in-out infinite; transform-origin: 50% 85%;
+  }
+  .boat-wrap { position: absolute; inset: 0; animation: sail 1.4s cubic-bezier(.2,.7,.2,1) both; }
+  /* A onda grande: sobe do fundo e cobre tudo com a cor do site. */
+  .flood {
+    position: absolute; left: -10%; right: -10%; top: -45%; bottom: 0;
+    transform: translateY(102%); pointer-events: none;
+  }
+  .flood svg { width: 100%; height: 100%; display: block; }
+  body.go .flood { transition: transform 0.95s cubic-bezier(.65,0,.35,1); transform: translateY(0); }
+  body.go .brand, body.go .boat-wrap { transition: opacity 0.4s ease 0.35s; opacity: 0; }
+  @keyframes drift { to { transform: translateX(-50%); } }
+  @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-7px) rotate(3deg); } }
+  @keyframes sail { from { transform: translateX(-38vw); } to { transform: translateX(0); } }
+  @keyframes fade { to { opacity: 1; } }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  /* A animação toca mesmo com "efeitos de animação" desligados no Windows: o dono pediu, e dura 2 s. */
+</style>
+</head>
+<body>
+  <div class="moon"></div>
+  <div class="brand"><h1>Lounge</h1><p id="status">Carregando…</p></div>
+  <div class="sea">
+    <svg class="wave w1" viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="M0 40 Q 150 10 300 40 T 600 40 T 900 40 T 1200 40 V 200 H 0 Z" fill="#1d4282" /></svg>
+    <div class="boat-wrap">
+      <svg class="boat" viewBox="0 0 92 80" aria-hidden="true">
+        <path d="M46 6 L46 52 L18 52 Z" fill="#e8eefb" />
+        <path d="M49 14 L49 52 L72 52 Z" fill="#8fb4f2" />
+        <rect x="45" y="4" width="3" height="50" rx="1.5" fill="#c9d6ee" />
+        <path d="M8 55 H84 L74 70 Q46 76 18 70 Z" fill="#f2f5fc" />
+        <path d="M14 63 Q46 68 78 63" stroke="#6ea8ff" stroke-width="3" fill="none" stroke-linecap="round" />
+      </svg>
+    </div>
+    <svg class="wave w2" viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="M0 40 Q 150 10 300 40 T 600 40 T 900 40 T 1200 40 V 200 H 0 Z" fill="#163672" /></svg>
+    <svg class="wave w3" viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="M0 40 Q 150 10 300 40 T 600 40 T 900 40 T 1200 40 V 200 H 0 Z" fill="#102a5c" /></svg>
+  </div>
+  <div class="flood">
+    <svg viewBox="0 0 1000 1600" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#3f7be0" />
+          <stop offset="0.09" stop-color="#1d4282" />
+          <stop offset="0.3" stop-color="#060a13" />
+        </linearGradient>
+      </defs>
+      <path fill="url(#g)" d="M0 90 Q 125 0 250 70 T 500 70 T 750 60 T 1000 80 V 1600 H 0 Z" />
+    </svg>
+  </div>
+<script>
+  // O app responde "go" (abre o site) ou "update" (está atualizando e vai reabrir sozinho).
+  const started = performance.now();
+  const status = document.getElementById("status");
+  const site = window.__LOUNGE_SITE__ || "https://sala.vitrinii.com.br";
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function go(url) {
+    // Tempo mínimo para o barquinho entrar; a onda leva ~0,95 s.
+    await wait(Math.max(0, 700 - (performance.now() - started)));
+    document.body.classList.add("go");
+    await wait(980);
+    location.replace(url);
+  }
+  // Já abre a conexão com o site e baixa a página enquanto o barquinho anda.
+  const pre = document.createElement("link");
+  pre.rel = "preconnect";
+  pre.href = site;
+  document.head.append(pre);
+  fetch(site, { mode: "no-cors", credentials: "include" }).catch(() => {});
+  // ?parado: só para ver a animação no navegador (não abre o site).
+  if (!location.search.includes("parado")) (async () => {
+    try {
+      const r = await window.__TAURI_INTERNALS__.invoke("startup");
+      if (r.action === "update") {
+        status.textContent = "Atualizando para a versão " + r.version + "…";
+        return; // o app reinstala e reabre sozinho
+      }
+      go(r.url);
+    } catch {
+      go(site);
+    }
+  })();
+</script>
+</body>
+</html>

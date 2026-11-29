@@ -62,7 +62,13 @@ node --env-file=../.env.local release.mjs 0.1.4 "O que mudou"
 
 Ele troca a versão em `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` e `package.json`, compila o instalador assinado e cria o release `desktop-v<versão>` no GitHub com `Lounge-Setup.exe` e `latest.json`. Depois faça o commit da troca de versão.
 
-**Atualização automática:** o app instalado lê `releases/latest/download/latest.json` ao abrir e a cada 10 minutos. Achando versão nova, baixa na hora, mas só reinstala quando a pessoa não está em chamada (a partir da 0.1.4). Reinstalar leva uns 6 segundos e reabre sozinho; se acontecer com a página na sala, ela volta para a chamada como estava (`__loungeBeforeUpdate` em `lib/settings.ts`). O `release.mjs` também só publica com a sala vazia (`--agora` pula a espera), porque a 0.1.2 e a 0.1.3 reinstalam na hora, mesmo em chamada. Só a versão final procura atualização; a de teste não.
+**Abertura:** a janela abre na tela local `dist/splash.html` (barquinho no mar). Ela chama o comando `startup`, que confere versão nova (no máximo 4 s). Sem versão nova, uma onda cobre a tela com a cor do site e abre o saguão. Com versão nova, mostra "Atualizando…", reinstala em silêncio (`installMode: quiet`) e reabre já atualizado.
+
+**Tempo de abertura** (medido no PC do dono, versão final): barquinho aparece em 0,6 s, atualização conferida em 1,1 s, saguão carregado em 2,4 s. Abrindo com atualização: 5,9 s até o saguão da versão nova. Cada abertura grava uma linha em `%LOCALAPPDATA%r.com.vitrinii.loungeabertura.log` (`src/metrics.rs`).
+
+**Instalar (para os amigos):** no PowerShell, `irm https://sala.vitrinii.com.br/instalar.ps1 | iex` (arquivo `public/instalar.ps1` do site). Baixa, instala em silêncio, abre e cria atalho no Iniciar, sem o aviso do Windows. O saguão mostra esse comando com botão de copiar.
+
+**Atualização automática:** o app instalado lê `releases/latest/download/latest.json` ao abrir e a cada 10 minutos. O principal é na abertura (acima). Com o app aberto, confere a cada 10 minutos e só reinstala quando a pessoa não está em chamada. Reinstalar leva uns 6 segundos e reabre sozinho; se acontecer com a página na sala, ela volta para a chamada como estava (`__loungeBeforeUpdate` em `lib/settings.ts`). O `release.mjs` também só publica com a sala vazia (`--agora` pula a espera), porque a 0.1.2 e a 0.1.3 reinstalam na hora, mesmo em chamada. Só a versão final procura atualização; a de teste não.
 
 **Backup da chave:** cópia do arquivo da chave no OneDrive (pasta "Lounge backup"); a senha fica no repositório privado `Gabrielbenin/lounge-backup`. Separados de propósito.
 

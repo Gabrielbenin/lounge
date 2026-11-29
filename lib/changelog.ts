@@ -2,6 +2,15 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.25",
+    date: "29/11/2026",
+    changes: [
+      "App 0.1.4: abre com um barquinho no mar, e uma onda leva ao saguão. Leva uns 2,5 segundos.",
+      "App: atualiza ao abrir, antes de entrar na sala. Com o app aberto, só atualiza fora de chamada.",
+      "Instalar o app ficou mais fácil: um comando no PowerShell instala e abre, sem aviso do Windows.",
+    ],
+  },
+  {
     version: "1.24",
     date: "29/11/2026",
     changes: [

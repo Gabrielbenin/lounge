@@ -1,0 +1,11 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "splash",
+  "description": "Tela de abertura (página local): pergunta se abre o site ou atualiza.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "allow-startup"
+  ]
+}

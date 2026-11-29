@@ -316,12 +316,35 @@ function DesktopLink() {
   useEffect(() => {
     setWhere(isMobile() ? "none" : desktopOutdated() ? "old" : isDesktop() ? "none" : "web");
   }, []);
+  const [copied, setCopied] = useState(false);
   if (where === "none") return null;
+  // Um comando no PowerShell baixa, instala em silêncio e abre (sem o aviso do Windows).
+  const command = "irm https://sala.vitrinii.com.br/instalar.ps1 | iex";
   return (
-    <a className="desktop-link" href={DESKTOP_DOWNLOAD}>
-      {where === "web"
-        ? "Baixar o app para Windows (atalho de mutar dentro do jogo)"
-        : "Saiu uma versão nova do app. Clique para baixar e instalar por cima."}
-    </a>
+    <div className="desktop-install">
+      <p>
+        {where === "web"
+          ? "App para Windows: atalho de mutar dentro do jogo e sobreposição."
+          : "Saiu uma versão nova do app. Instale por cima:"}
+      </p>
+      <ol>
+        <li>Aperte Windows + R, digite powershell e Enter.</li>
+        <li>Cole o comando abaixo e aperte Enter.</li>
+      </ol>
+      <div className="row">
+        <code>{command}</code>
+        <button
+          onClick={() =>
+            navigator.clipboard.writeText(command).then(() => {
+              setCopied(true);
+              setTimeout(() => setCopied(false), 2000);
+            })
+          }
+        >
+          {copied ? "Copiado" : "Copiar"}
+        </button>
+      </div>
+      <a href={DESKTOP_DOWNLOAD}>ou baixe o instalador</a>
+    </div>
   );
 }

@@ -8,6 +8,7 @@ fn main() {
             "set_autostart",
             "test_report",
             "test_snapshot",
+            "startup",
             "overlay",
             "overlay_state",
             "overlay_people",

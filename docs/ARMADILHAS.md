@@ -16,6 +16,8 @@
 ## App de Windows
 
 - **App instalado não abria (código 0xC0000135, DLL não encontrada).** Com o compilador GNU, o app carrega `WebView2Loader.dll` ao lado do `.exe`. Na pasta de compilação ela existe, por isso lá funcionava. Agora vai no instalador (`bundle.resources` em `tauri.conf.json`). Sempre testar o app instalado, e com as ferramentas de compilação fora do PATH.
+- **Janela cinza antes da tela de abertura**: o WebView2 demora uns 0,6 s para pintar. A janela nasce invisível e só aparece quando `splash.html` carrega (reserva: aparece em 3 s).
+- **Animação sumindo**: com "efeitos de animação" desligados no Windows, o WebView2 avisa `prefers-reduced-motion`. A tela de abertura ignora isso de propósito (o dono pediu a animação).
 - **Criar janela dentro de comando síncrono trava o app** (tela branca, página congelada). Comando que abre janela (`overlay`) tem que ser `async fn`.
 - **Document PiP (sobreposição do Chrome) não funciona no app**: no app, a sobreposição é uma janela do próprio app (`overlay.html` em `desktop/dist`), alimentada pela página (`AppOverlayFeed` em `Room.tsx`).
 - **Janela que só pisca na barra de tarefas**: o Windows não deixa um app em segundo plano tomar o foco. `show()` liga "sempre por cima" por um instante para trazer a janela.

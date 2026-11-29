@@ -1165,3 +1165,40 @@ video[data-lk-local-participant="true"][data-lk-source="camera"]:not([data-lk-fa
 .key-row > button:first-of-type {
   min-width: 140px;
 }
+
+/* Saguão: instalar o app de Windows com um comando. */
+.desktop-install {
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px solid var(--line, rgb(255 255 255 / 0.08));
+  border-radius: 12px;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  text-align: left;
+}
+.desktop-install p {
+  margin: 0 0 6px;
+  color: var(--text);
+}
+.desktop-install ol {
+  margin: 0 0 8px;
+  padding-left: 18px;
+}
+.desktop-install .row {
+  align-items: center;
+}
+.desktop-install code {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgb(0 0 0 / 0.3);
+  font-size: 0.75rem;
+}
+.desktop-install a {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--muted);
+}
