@@ -21,7 +21,7 @@
 - **Criar janela dentro de comando síncrono trava o app** (tela branca, página congelada). Comando que abre janela (`overlay`) tem que ser `async fn`.
 - **Document PiP (sobreposição do Chrome) não funciona no app**: no app, a sobreposição é uma janela do próprio app (`overlay.html` em `desktop/dist`), alimentada pela página (`AppOverlayFeed` em `Room.tsx`).
 - **Janela que só pisca na barra de tarefas**: o Windows não deixa um app em segundo plano tomar o foco. `show()` liga "sempre por cima" por um instante para trazer a janela.
-- **Barra "está compartilhando sua tela"** do WebView2 não tem opção para desligar. `src/sharebar.rs` esconde a janela dela (só entre os processos filhos do Lounge) enquanto a página avisa que transmite (`set_state.sharing`). Não testado com captura real: o navegador de teste não captura tela.
+- **Barra "está compartilhando sua tela"** do WebView2 não tem opção para desligar. `src/sharebar.rs` esconde a janela dela (só entre os processos filhos do Lounge) enquanto a página avisa que transmite (`set_state.sharing`). Confirmado pelo dono na 0.1.6.
 - **Compilador GNU não aceita `cdylib`/`staticlib`** ("export ordinal too large"). No `Cargo.toml`, `crate-type` fica só `["rlib"]`.
 - **Aviso ".rsrc merge failure: multiple non-default manifests"** do linker GNU. Até agora inofensivo.
 - **Tecla simulada (`SendInput`) com a janela do Lounge em foco** pode não chegar no gancho. Teste automático de atalho deixa o foco em outra janela.
