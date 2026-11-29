@@ -159,6 +159,33 @@ fn test_snapshot(app: AppHandle, name: String) {
     let _ = (app, name);
 }
 
+/// Botões da barra de título própria (src/titlebar.js). Devolve se está em tela cheia.
+#[tauri::command]
+fn window_action(window: tauri::WebviewWindow, action: String) -> bool {
+    match action.as_str() {
+        "minimize" => {
+            let _ = window.minimize();
+        }
+        "maximize" => {
+            let _ = if window.is_maximized().unwrap_or(false) { window.unmaximize() } else { window.maximize() };
+        }
+        // Igual ao X do Windows: esconde e a chamada continua no ícone perto do relógio.
+        "close" => {
+            let _ = window.hide();
+        }
+        "fullscreen" => {
+            let full = !window.is_fullscreen().unwrap_or(false);
+            let _ = window.set_fullscreen(full);
+            return full;
+        }
+        "drag" => {
+            let _ = window.start_dragging();
+        }
+        _ => {}
+    }
+    window.is_fullscreen().unwrap_or(false)
+}
+
 fn show(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.unminimize();
@@ -275,10 +302,10 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(
             tauri_plugin_window_state::Builder::default()
-                .with_state_flags(StateFlags::all() & !StateFlags::VISIBLE)
+                .with_state_flags(StateFlags::all() & !StateFlags::VISIBLE & !StateFlags::DECORATIONS & !StateFlags::FULLSCREEN)
                 .build(),
         )
-        .invoke_handler(tauri::generate_handler![set_keys, set_state, get_autostart, set_autostart, test_report, test_snapshot, startup, overlay, overlay_state, overlay_people])
+        .invoke_handler(tauri::generate_handler![set_keys, set_state, get_autostart, set_autostart, test_report, test_snapshot, startup, window_action, overlay, overlay_state, overlay_people])
         .setup(|app| {
             let handle = app.handle().clone();
             // Versão de teste: libera o servidor local e os comandos de teste.
@@ -298,6 +325,9 @@ pub fn run() {
                 .min_inner_size(880.0, 600.0)
                 // Cor do céu da tela de abertura: a janela já nasce azul, sem piscar cinza.
                 .background_color(tauri::window::Color(10, 21, 48, 255))
+                // Sem a barra do Windows: o app desenha a própria (src/titlebar.js).
+                .decorations(false)
+                .initialization_script(include_str!("titlebar.js"))
                 .visible(false)
                 // A página reconhece o app por esta marca (lib/desktop.ts no site). Os botões
                 // laterais do mouse não voltam página (sairia da chamada); servem de atalho.

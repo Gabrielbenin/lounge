@@ -2,6 +2,11 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.29 — 29/11/2026
+
+- App 0.1.7: sem a barra de janela do Windows; barra fina do Lounge com minimizar, tela cheia, maximizar e fechar.
+- App: tela cheia de verdade com F11 ou com o botão da barra. Em tela cheia, leve o mouse ao topo para ver a barra.
+
 ## 1.28 — 29/11/2026
 
 - Tela sem qualidade automática (ela escolhia 720p 30 fps): já vem no máximo, resolução original e 60 fps. Dá para trocar na janela de compartilhar.

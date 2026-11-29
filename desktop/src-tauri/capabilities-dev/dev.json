@@ -1,9 +1,13 @@
 {
   "identifier": "dev",
   "description": "Só na versão de teste (carregada pelo lib.rs): servidor local e comandos de teste.",
-  "windows": ["main"],
+  "windows": [
+    "main"
+  ],
   "remote": {
-    "urls": ["http://localhost:3000/*"]
+    "urls": [
+      "http://localhost:3000/*"
+    ]
   },
   "permissions": [
     "allow-set-keys",
@@ -13,6 +17,7 @@
     "allow-test-report",
     "allow-test-snapshot",
     "allow-overlay",
-    "allow-overlay-state"
+    "allow-overlay-state",
+    "allow-window-action"
   ]
 }

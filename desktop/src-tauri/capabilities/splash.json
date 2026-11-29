@@ -6,6 +6,7 @@
     "main"
   ],
   "permissions": [
-    "allow-startup"
+    "allow-startup",
+    "allow-window-action"
   ]
 }

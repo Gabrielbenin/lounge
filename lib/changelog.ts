@@ -2,6 +2,14 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.29",
+    date: "29/11/2026",
+    changes: [
+      "App 0.1.7: sem a barra de janela do Windows; barra fina do Lounge com minimizar, tela cheia, maximizar e fechar.",
+      "App: tela cheia de verdade com F11 ou com o botão da barra. Em tela cheia, leve o mouse ao topo para ver a barra.",
+    ],
+  },
+  {
     version: "1.28",
     date: "29/11/2026",
     changes: ["Tela sem qualidade automática (ela escolhia 720p 30 fps): já vem no máximo, resolução original e 60 fps. Dá para trocar na janela de compartilhar."],

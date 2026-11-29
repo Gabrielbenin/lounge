@@ -9,6 +9,7 @@ fn main() {
             "test_report",
             "test_snapshot",
             "startup",
+            "window_action",
             "overlay",
             "overlay_state",
             "overlay_people",

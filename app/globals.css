@@ -22,6 +22,11 @@ html,
 body {
   height: 100%;
 }
+/* App de Windows: a barra de título dele ocupa --titlebar no topo (0 no navegador e em tela cheia). */
+body {
+  box-sizing: border-box;
+  padding-top: var(--titlebar, 0px);
+}
 
 body {
   font: 15px/1.5 var(--font), system-ui, sans-serif;
@@ -270,7 +275,7 @@ select {
 
 /* Entrada, espera e saguão */
 .center {
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--titlebar, 0px));
   display: grid;
   place-items: center;
   padding: 16px;
@@ -296,7 +301,7 @@ select {
 /* Janelas */
 .modal {
   width: min(520px, calc(100vw - 24px));
-  max-height: min(720px, calc(100dvh - 24px));
+  max-height: min(720px, calc(100dvh - var(--titlebar, 0px) - 24px));
   margin: auto;
   padding: 0;
   color: var(--text);
@@ -362,7 +367,7 @@ select {
 
 /* Sala */
 .room {
-  height: 100dvh;
+  height: calc(100dvh - var(--titlebar, 0px));
   overflow: hidden;
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr) auto;
@@ -816,7 +821,7 @@ body:has(> .overlay) {
   }
   .modal {
     width: calc(100vw - 16px);
-    max-height: calc(100dvh - 16px);
+    max-height: calc(100dvh - var(--titlebar, 0px) - 16px);
   }
   .modal-body {
     padding: 16px;
@@ -958,7 +963,7 @@ body:has(> .overlay) {
   position: fixed;
   inset: 0 auto auto -9999px;
   width: 320px;
-  height: 100dvh;
+  height: calc(100dvh - var(--titlebar, 0px));
   pointer-events: none;
   animation: none;
 }
