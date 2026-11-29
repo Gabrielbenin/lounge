@@ -10,6 +10,8 @@
     "allow-set-keys",
     "allow-set-state",
     "allow-get-autostart",
-    "allow-set-autostart"
+    "allow-set-autostart",
+    "allow-overlay",
+    "allow-overlay-state"
   ]
 }

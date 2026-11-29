@@ -8,6 +8,9 @@ fn main() {
             "set_autostart",
             "test_report",
             "test_snapshot",
+            "overlay",
+            "overlay_state",
+            "overlay_people",
         ]),
     ))
     .expect("tauri-build");

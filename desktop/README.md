@@ -54,9 +54,18 @@ Teste de atalho com tecla simulada: deixe o foco fora da janela do Lounge (veja 
 
 ## Publicar versão nova
 
-1. Suba a versão nos quatro lugares: `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`, `package.json` e `DESKTOP_LATEST` em `lib/desktop.ts`.
-2. Gere o instalador (`npx tauri build`).
-3. Crie um release no GitHub em `Gabrielbenin/lounge` e anexe o instalador com o nome exato `Lounge-Setup.exe`. O link do saguão aponta para `releases/latest/download/Lounge-Setup.exe`.
-4. Publique o site. Quem tem o app antigo passa a ver no saguão o link para atualizar.
+Um comando só (na pasta `desktop/`):
+
+```powershell
+node --env-file=../.env.local release.mjs 0.1.4 "O que mudou"
+```
+
+Ele troca a versão em `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` e `package.json`, compila o instalador assinado e cria o release `desktop-v<versão>` no GitHub com `Lounge-Setup.exe` e `latest.json`. Depois faça o commit da troca de versão.
+
+**Atualização automática:** o app instalado lê `releases/latest/download/latest.json` ao abrir e a cada 10 minutos. Achando versão nova, baixa, reinstala em silêncio e reabre; a página volta para a sala como a pessoa estava (`__loungeBeforeUpdate` em `lib/settings.ts`). Quem está transmitindo tela só é atualizado ao parar. Só a versão final procura atualização; a de teste não.
+
+**Assinatura:** cada versão é assinada com a chave `%USERPROFILE%.taurilounge-updater.key` (senha `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` no `.env.local`). A chave pública fica em `tauri.conf.json`. **Sem essa chave não dá para publicar atualização**: guarde uma cópia do arquivo e da senha num lugar seguro. Se perder, gere outra e todo mundo reinstala uma vez pelo link.
+
+`DESKTOP_LATEST` em `lib/desktop.ts` é a primeira versão com atualização automática (0.1.2). Só mude se uma versão nova exigir reinstalar à mão.
 
 O instalador não é assinado. O Windows mostra "O Windows protegeu o computador": clique em "Mais informações" e depois em "Executar assim mesmo".

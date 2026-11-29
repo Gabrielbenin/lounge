@@ -103,7 +103,7 @@ export function useSettings() {
 }
 
 // Estado ao vivo que não é preferência: a sala avisa aqui se a pessoa está transmitindo.
-export const live = { sharing: false, camera: false, muted: false, deaf: false };
+export const live = { sharing: false, camera: false, muted: false, deaf: false, inCall: false };
 
 // Antes de recarregar por causa de versão nova: guarda como a pessoa estava na sala,
 // para voltar igual (câmera ligada, microfone mudo, sem ouvir). Tela não dá para retomar.
@@ -114,6 +114,30 @@ export function saveResume() {
       "sala.resume",
       JSON.stringify({ camera: live.camera, muted: live.muted, deaf: live.deaf }),
     );
+  } catch {}
+}
+
+// App de Windows atualizando: guarda "volta para a sala" e como a pessoa estava.
+if (typeof window !== "undefined") {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (window as any).__loungeBeforeUpdate = () => {
+    if (!live.inCall) return;
+    saveResume();
+    try {
+      localStorage.setItem(
+        "sala.appUpdate",
+        JSON.stringify({ at: Date.now(), resume: sessionStorage.getItem("sala.resume") }),
+      );
+    } catch {}
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem("sala.appUpdate") ?? "null");
+    localStorage.removeItem("sala.appUpdate");
+    // Só vale logo depois da atualização (3 min), para não entrar sozinho num outro dia.
+    if (saved && Date.now() - saved.at < 180_000) {
+      sessionStorage.setItem("sala.rejoin", "1");
+      if (saved.resume) sessionStorage.setItem("sala.resume", saved.resume);
+    }
   } catch {}
 }
 

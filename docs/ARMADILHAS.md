@@ -16,6 +16,9 @@
 ## App de Windows
 
 - **App instalado não abria (código 0xC0000135, DLL não encontrada).** Com o compilador GNU, o app carrega `WebView2Loader.dll` ao lado do `.exe`. Na pasta de compilação ela existe, por isso lá funcionava. Agora vai no instalador (`bundle.resources` em `tauri.conf.json`). Sempre testar o app instalado, e com as ferramentas de compilação fora do PATH.
+- **Criar janela dentro de comando síncrono trava o app** (tela branca, página congelada). Comando que abre janela (`overlay`) tem que ser `async fn`.
+- **Document PiP (sobreposição do Chrome) não funciona no app**: no app, a sobreposição é uma janela do próprio app (`overlay.html` em `desktop/dist`), alimentada pela página (`AppOverlayFeed` em `Room.tsx`).
+- **Janela que só pisca na barra de tarefas**: o Windows não deixa um app em segundo plano tomar o foco. `show()` liga "sempre por cima" por um instante para trazer a janela.
 - **Compilador GNU não aceita `cdylib`/`staticlib`** ("export ordinal too large"). No `Cargo.toml`, `crate-type` fica só `["rlib"]`.
 - **Aviso ".rsrc merge failure: multiple non-default manifests"** do linker GNU. Até agora inofensivo.
 - **Tecla simulada (`SendInput`) com a janela do Lounge em foco** pode não chegar no gancho. Teste automático de atalho deixa o foco em outra janela.

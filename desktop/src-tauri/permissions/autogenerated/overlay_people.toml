@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-overlay-people"
+description = "Enables the overlay_people command without any pre-configured scope."
+commands.allow = ["overlay_people"]
+
+[[permission]]
+identifier = "deny-overlay-people"
+description = "Denies the overlay_people command without any pre-configured scope."
+commands.deny = ["overlay_people"]

@@ -2,6 +2,15 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.24",
+    date: "29/11/2026",
+    changes: [
+      "App para Windows 0.1.1: a sobreposição (botão de camadas) abre uma janela pequena sempre por cima com quem está falando.",
+      "App: clicar no ícone ou no atalho traz a janela para a frente, em vez de só piscar na barra de tarefas.",
+      "App 0.1.2: daqui para a frente ele se atualiza sozinho e volta para a sala como você estava (quem transmite tela é atualizado ao parar).",
+    ],
+  },
+  {
     version: "1.23",
     date: "28/11/2026",
     changes: [

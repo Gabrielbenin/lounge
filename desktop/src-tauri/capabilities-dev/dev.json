@@ -11,6 +11,8 @@
     "allow-get-autostart",
     "allow-set-autostart",
     "allow-test-report",
-    "allow-test-snapshot"
+    "allow-test-snapshot",
+    "allow-overlay",
+    "allow-overlay-state"
   ]
 }

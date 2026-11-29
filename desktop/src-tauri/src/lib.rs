@@ -4,6 +4,7 @@
 //! nova do site chega no app sozinha.
 
 mod hotkeys;
+mod updates;
 #[cfg(windows)]
 mod webview;
 
@@ -40,6 +41,8 @@ struct CallState {
     in_call: bool,
     muted: bool,
     deaf: bool,
+    #[serde(default)]
+    sharing: bool,
 }
 
 struct Tray {
@@ -56,6 +59,7 @@ fn set_keys(keys: hotkeys::Keys) {
 
 #[tauri::command]
 fn set_state(app: AppHandle, state: CallState) {
+    updates::SHARING.store(state.sharing, std::sync::atomic::Ordering::Relaxed);
     let tip = if !state.in_call {
         "Lounge".to_string()
     } else if state.deaf {
@@ -117,8 +121,62 @@ fn show(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.unminimize();
         let _ = w.show();
+        // Com outro programa em foco, o Windows só pisca a barra de tarefas em vez de trazer a
+        // janela. Ficar "sempre por cima" por um instante força ela para a frente.
+        let _ = w.set_always_on_top(true);
         let _ = w.set_focus();
+        let _ = w.set_always_on_top(false);
     }
+}
+
+/// Última lista de pessoas mandada pela página, para a sobreposição mostrar ao abrir.
+static OVERLAY_PEOPLE: Mutex<Option<serde_json::Value>> = Mutex::new(None);
+
+/// Abre ou fecha a sobreposição: janela pequena, sempre por cima, com quem está falando.
+// async: criar janela dentro de comando síncrono trava a thread principal no Windows.
+#[tauri::command]
+async fn overlay(app: AppHandle, open: bool) -> Result<(), String> {
+    match (app.get_webview_window("overlay"), open) {
+        (Some(w), false) => w.close().map_err(|e| e.to_string()),
+        (None, true) => {
+            let main = app.get_webview_window("main");
+            let (x, y) = main
+                .as_ref()
+                .and_then(|w| w.outer_position().ok())
+                .map(|p| (p.x as f64 + 24.0, p.y as f64 + 24.0))
+                .unwrap_or((24.0, 24.0));
+            WebviewWindowBuilder::new(&app, "overlay", WebviewUrl::App("overlay.html".into()))
+                .title("Lounge: sobreposição")
+                .inner_size(240.0, 300.0)
+                .min_inner_size(180.0, 120.0)
+                .position(x, y)
+                .always_on_top(true)
+                .decorations(false)
+                .skip_taskbar(true)
+                .focused(false)
+                .build()
+                .map(|_| ())
+                .map_err(|e| e.to_string())
+        }
+        _ => Ok(()),
+    }
+}
+
+/// A página manda a lista de pessoas a cada mudança; a sobreposição desenha.
+#[tauri::command]
+fn overlay_state(app: AppHandle, people: serde_json::Value) {
+    if let Some(w) = app.get_webview_window("overlay") {
+        let _ = w.eval(format!("window.render && window.render({people})"));
+    }
+    if let Ok(mut last) = OVERLAY_PEOPLE.lock() {
+        *last = Some(people);
+    }
+}
+
+/// A sobreposição pede a lista quando abre.
+#[tauri::command]
+fn overlay_people() -> Option<serde_json::Value> {
+    OVERLAY_PEOPLE.lock().ok().and_then(|last| last.clone())
 }
 
 /// Avisa a página (o mesmo evento que os atalhos usam).
@@ -171,12 +229,13 @@ pub fn run() {
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             Some(vec!["--hidden"]),
         ))
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(
             tauri_plugin_window_state::Builder::default()
                 .with_state_flags(StateFlags::all() & !StateFlags::VISIBLE)
                 .build(),
         )
-        .invoke_handler(tauri::generate_handler![set_keys, set_state, get_autostart, set_autostart, test_report, test_snapshot])
+        .invoke_handler(tauri::generate_handler![set_keys, set_state, get_autostart, set_autostart, test_report, test_snapshot, overlay, overlay_state, overlay_people])
         .setup(|app| {
             let handle = app.handle().clone();
             // Versão de teste: libera o servidor local e os comandos de teste.
@@ -231,6 +290,10 @@ pub fn run() {
 
             build_tray(&handle)?;
 
+            // Versão final: procura atualização ao abrir e a cada 10 minutos.
+            #[cfg(not(debug_assertions))]
+            updates::start(handle.clone());
+
 
             std::thread::spawn(move || {
                 for action in rx {
@@ -241,9 +304,18 @@ pub fn run() {
         })
         // Fechar a janela só esconde: a chamada continua, como no Discord.
         .on_window_event(|window, event| {
-            if let WindowEvent::CloseRequested { api, .. } = event {
-                api.prevent_close();
-                let _ = window.hide();
+            match (window.label(), event) {
+                ("main", WindowEvent::CloseRequested { api, .. }) => {
+                    api.prevent_close();
+                    let _ = window.hide();
+                }
+                // Sobreposição fechada: o botão da página volta ao normal.
+                ("overlay", WindowEvent::Destroyed) => {
+                    if let Some(main) = window.app_handle().get_webview_window("main") {
+                        let _ = main.eval("window.dispatchEvent(new CustomEvent('lounge:overlay',{detail:false}))");
+                    }
+                }
+                _ => {}
             }
         })
         .run(tauri::generate_context!())

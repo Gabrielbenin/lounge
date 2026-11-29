@@ -1,0 +1,42 @@
+//! Atualização automática do app: quando sai versão nova no GitHub, baixa, reinstala e reabre.
+//!
+//! Confere ao abrir e a cada 10 minutos. Quem está transmitindo a tela só é atualizado ao parar.
+//! Antes de reinstalar, a página guarda como a pessoa estava na sala (mudo, câmera) e volta
+//! sozinha para a chamada quando o app reabre.
+
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
+
+use tauri::{AppHandle, Manager};
+use tauri_plugin_updater::UpdaterExt;
+
+/// A página avisa por `set_state` se está transmitindo a tela.
+pub static SHARING: AtomicBool = AtomicBool::new(false);
+
+pub fn start(app: AppHandle) {
+    std::thread::Builder::new()
+        .name("lounge-updates".into())
+        .spawn(move || loop {
+            if let Err(e) = tauri::async_runtime::block_on(check(&app)) {
+                eprintln!("lounge: atualização falhou: {e}");
+            }
+            std::thread::sleep(Duration::from_secs(600));
+        })
+        .expect("thread das atualizações");
+}
+
+async fn check(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
+    let Some(update) = app.updater()?.check().await? else { return Ok(()) };
+    let bytes = update.download(|_, _| {}, || {}).await?;
+    while SHARING.load(Ordering::Relaxed) {
+        std::thread::sleep(Duration::from_secs(15));
+    }
+    if let Some(w) = app.get_webview_window("main") {
+        // A página guarda o estado da chamada para voltar igual depois de reabrir.
+        let _ = w.eval("window.__loungeBeforeUpdate && window.__loungeBeforeUpdate()");
+        std::thread::sleep(Duration::from_millis(800));
+    }
+    // No Windows o instalador roda em modo silencioso, fecha o app e reabre a versão nova.
+    update.install(bytes)?;
+    app.restart();
+}

@@ -4,7 +4,7 @@
 // numa janela própria e define window.__LOUNGE_DESKTOP__ = "<versão>" antes da página carregar.
 // Sem o app (navegador, celular) tudo aqui vira nada.
 
-export const DESKTOP_LATEST = "0.1.0"; // versão do instalador publicado no GitHub
+export const DESKTOP_LATEST = "0.1.2"; // versão do instalador publicado no GitHub
 export const DESKTOP_DOWNLOAD = "https://github.com/Gabrielbenin/lounge/releases/latest/download/Lounge-Setup.exe";
 
 export function desktopVersion(): string | null {
@@ -37,10 +37,19 @@ export type Keys = { mute: string; deafen: string; ptt: string };
 // Atalhos globais (valem dentro do jogo). Formato: "Control+Shift+KeyM", "Mouse4", "CapsLock".
 export const sendKeys = (keys: Keys) => invoke("set_keys", { keys }).catch(() => {});
 // Mostra no ícone da bandeja se estou mudo / sem ouvir / em chamada.
-export const sendState = (state: { inCall: boolean; muted: boolean; deaf: boolean }) =>
+export const sendState = (state: { inCall: boolean; muted: boolean; deaf: boolean; sharing: boolean }) =>
   invoke("set_state", { state }).catch(() => {});
 export const getAutostart = () => invoke("get_autostart").then(Boolean, () => false);
 export const setAutostart = (on: boolean) => invoke("set_autostart", { on }).catch(() => {});
+
+// Sobreposição do app: janela pequena sempre por cima com quem está na sala.
+export type OverlayPerson = { name: string; speaking: boolean; muted: boolean; deaf: boolean; sharing: boolean };
+export const setOverlay = (open: boolean) => invoke("overlay", { open }).catch(() => {});
+export const sendOverlay = (people: OverlayPerson[]) => invoke("overlay_state", { people }).catch(() => {});
+export function onOverlayClosed(listener: () => void) {
+  window.addEventListener("lounge:overlay", listener);
+  return () => window.removeEventListener("lounge:overlay", listener);
+}
 
 // Tecla apertada em qualquer lugar do Windows: o app avisa a página com este evento.
 export type HotkeyAction = "mute" | "deafen" | "ptt-down" | "ptt-up";

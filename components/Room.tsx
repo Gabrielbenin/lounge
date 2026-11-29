@@ -47,7 +47,7 @@ import {
   type Share,
 } from "@/lib/settings";
 import { play, setSoundsEnabled } from "@/lib/sounds";
-import { isDesktop, onHotkey, sendState } from "@/lib/desktop";
+import { isDesktop, onHotkey, onOverlayClosed, sendOverlay, sendState, setOverlay } from "@/lib/desktop";
 import { MusicPanel, parseMusic } from "./Music";
 import { Avatar, Choice, Icon, Modal, Toggle, Volume, api } from "./ui";
 
@@ -199,6 +199,15 @@ function Inside({
   const [seen, setSeen] = useState(0);
   const [error, setError] = useState("");
   const [pip, setPip] = useState<Window | null>(null);
+  const [appOverlay, setAppOverlay] = useState(false);
+  useEffect(() => onOverlayClosed(() => setAppOverlay(false)), []);
+  // Fechou a sala com a sobreposição aberta: fecha ela junto.
+  useEffect(
+    () => () => {
+      if (isDesktop()) setOverlay(false);
+    },
+    [],
+  );
 
   useRoomEvents(room, [RoomEvent.ParticipantAttributesChanged]);
 
@@ -272,14 +281,16 @@ function Inside({
       muted: !isMicrophoneEnabled,
       deaf,
     });
-    sendState({ inCall: true, muted: !isMicrophoneEnabled, deaf });
+    sendState({ inCall: true, muted: !isMicrophoneEnabled, deaf, sharing: isScreenShareEnabled });
+    live.inCall = true;
     return () => {
       live.sharing = false;
+      live.inCall = false;
     };
   }, [isScreenShareEnabled, isCameraEnabled, isMicrophoneEnabled, deaf]);
   useEffect(
     () => () => {
-      sendState({ inCall: false, muted: false, deaf: false });
+      sendState({ inCall: false, muted: false, deaf: false, sharing: false });
     },
     [],
   );
@@ -578,6 +589,12 @@ function Inside({
 
   // Janela flutuante sempre por cima (Chrome/Edge). Não cobre jogo em tela cheia exclusiva.
   async function openOverlay() {
+    // No app de Windows: janela própria do app (a do Chrome não existe lá).
+    if (isDesktop()) {
+      setAppOverlay(!appOverlay);
+      setOverlay(!appOverlay);
+      return;
+    }
     if (pip) return pip.close();
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -660,9 +677,9 @@ function Inside({
           >
             <Icon name="screen" />
           </button>
-          {typeof window !== "undefined" && "documentPictureInPicture" in window && (
+          {typeof window !== "undefined" && (isDesktop() || "documentPictureInPicture" in window) && (
             <button
-              data-live={!!pip || undefined}
+              data-live={!!pip || appOverlay || undefined}
               title="Sobreposição: janela pequena por cima do jogo"
               aria-label="Sobreposição"
               onClick={openOverlay}
@@ -735,6 +752,7 @@ function Inside({
       <MusicPanel open={musicOpen} onClose={() => setMusicOpen(false)} skew={skew} />
       {chatOpen && <Chat chat={chat} onClose={() => setChatOpen(false)} />}
       {shareOpen && <ShareDialog onClose={() => setShareOpen(false)} onStart={startShare} />}
+      {appOverlay && <AppOverlayFeed people={people} />}
       {pip &&
         createPortal(
           <ul className="overlay">
@@ -1222,4 +1240,30 @@ function limit(track: Track, volume: number) {
   node.threshold.value = threshold;
   // Medido no Chrome com joelho 6 e razão 8: ganho automático = 0,52 dB por dB de limite, menos 1,1.
   return 10 ** ((0.52 * -threshold - 1.1) / 20);
+}
+
+// Manda para a sobreposição do app quem está na sala e quem está falando, a cada mudança.
+function AppOverlayFeed({ people }: { people: Participant[] }) {
+  const room = useRoomContext();
+  useRoomEvents(room, [
+    RoomEvent.ActiveSpeakersChanged,
+    RoomEvent.TrackMuted,
+    RoomEvent.TrackUnmuted,
+    RoomEvent.ParticipantAttributesChanged,
+    RoomEvent.LocalTrackPublished,
+    RoomEvent.TrackPublished,
+    RoomEvent.TrackUnpublished,
+  ]);
+  const list = people.map((p) => ({
+    name: nameOf(p),
+    speaking: p.isSpeaking,
+    muted: !p.isMicrophoneEnabled,
+    deaf: !!p.attributes.deaf,
+    sharing: p.isScreenShareEnabled,
+  }));
+  const key = JSON.stringify(list);
+  useEffect(() => {
+    sendOverlay(JSON.parse(key));
+  }, [key]);
+  return null;
 }
