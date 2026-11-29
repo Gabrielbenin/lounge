@@ -5,6 +5,7 @@
 
 mod hotkeys;
 mod metrics;
+mod sharebar;
 mod updates;
 #[cfg(windows)]
 mod webview;
@@ -99,6 +100,7 @@ fn set_keys(keys: hotkeys::Keys) {
 
 #[tauri::command]
 fn set_state(app: AppHandle, state: CallState) {
+    sharebar::sharing(state.sharing);
     updates::BUSY.store(state.in_call || state.sharing, std::sync::atomic::Ordering::Relaxed);
     let tip = if !state.in_call {
         "Lounge".to_string()

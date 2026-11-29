@@ -1,6 +1,6 @@
 [package]
 name = "lounge"
-version = "0.1.5"
+version = "0.1.6"
 description = "Lounge para Windows"
 edition = "2021"
 rust-version = "1.80"
@@ -30,6 +30,7 @@ windows = { version = "0.62", features = [
   "Win32_System_Com",
   "Win32_UI_Shell",
   "Win32_System_Threading",
+  "Win32_System_Diagnostics_ToolHelp",
   "Win32_System_LibraryLoader",
 ] }
 
