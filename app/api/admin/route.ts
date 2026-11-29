@@ -1,3 +1,4 @@
+import { hashPassword } from "@/lib/crypto";
 import { ROOM, currentUser, db, fail, rooms } from "@/lib/server";
 
 export async function GET() {
@@ -28,6 +29,21 @@ export async function POST(request: Request) {
         .filter((p) => p.identity === username || p.identity.startsWith(`${username}#`))
         .map((p) => service.updateParticipant(ROOM, p.identity, { name }).catch(() => {})),
     );
+    return Response.json({ ok: true });
+  }
+
+  // Administrador define a senha nova de alguém (esqueceu a senha). Mesmas regras do cadastro.
+  // Também desfaz o bloqueio por tentativas erradas.
+  if (body?.action === "password") {
+    const password = String(body?.password ?? "");
+    if (password.length < 8 || password.length > 200)
+      return fail("A senha precisa ter pelo menos 8 caracteres", 400);
+    const { data, error } = await db()
+      .update({ password_hash: hashPassword(password), failed_logins: 0, locked_until: null })
+      .eq("username", username)
+      .select("username");
+    if (error) return fail("Erro no banco de dados", 500);
+    if (!data?.length) return fail("Conta não encontrada", 404);
     return Response.json({ ok: true });
   }
 

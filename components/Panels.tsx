@@ -298,6 +298,19 @@ export function AdminDialog({ onClose }: { onClose: () => void }) {
               >
                 Renomear
               </button>
+              <button
+                className="ghost"
+                onClick={() => {
+                  const password = prompt(`Senha nova para ${u.username} (pelo menos 8 caracteres)`);
+                  if (password)
+                    api("/api/admin", { username: u.username, action: "password", password }).then(
+                      () => alert(`Senha de ${u.username} trocada. Passe a senha nova para ${u.display_name}.`),
+                      (e) => setError(e.message),
+                    );
+                }}
+              >
+                Trocar senha
+              </button>
               {u.is_admin ? (
                 <small>administrador</small>
               ) : (
