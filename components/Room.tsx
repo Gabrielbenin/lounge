@@ -1296,7 +1296,8 @@ function ShareDialog({ onClose, onStart }: { onClose: () => void; onStart: () =>
         onChange={(audio) => set({ audio })}
       />
       <p className="muted">
-        Envio estimado: até {(shareBitrate(height, fps) / 1e6).toFixed(1)} Mbps da sua internet.
+        Envio estimado: até {(shareBitrate(height, fps) / 1e6).toFixed(1)} Mbps da sua internet. Qualidade alta gasta mais da franquia
+        grátis do servidor (50 GB por mês): 1080p 30 fps rende uns 3 filmes com a galera.
       </p>
       <button className="primary wide" onClick={onStart}>
         Compartilhar tela

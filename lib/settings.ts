@@ -47,14 +47,16 @@ export const DEFAULTS: Settings = {
   gate: -50,
   sounds: true,
   camera: 720,
-  v: 4,
+  v: 5,
   leaveHidden: false,
   music: 50,
   hideBars: false,
   master: 100,
   volumes: {},
   screenVolumes: {},
-  share: { height: 0, fps: 60, hint: "motion", audio: true }, // 0 = resolução original
+  // 1080p 30 fps: metade dos dados do máximo. O plano grátis da LiveKit tem 50 GB/mês e
+  // o padrão no máximo estourou num fim de semana de filme.
+  share: { height: 1080, fps: 30, hint: "motion", audio: true }, // height 0 = resolução original
 };
 
 const KEY = "sala.settings";
@@ -76,7 +78,9 @@ if (typeof window !== "undefined") {
     if ((saved.v ?? 1) < 3) current = { ...current, leaveHidden: false };
     // v4: acabou a qualidade automática da tela (escolhia 720p 30 fps); todo mundo no máximo
     if ((saved.v ?? 1) < 4) current = { ...current, share: { ...current.share, height: 0, fps: 60 } };
-    current.v = 4;
+    // v5: padrão volta a 1080p 30 fps em todo mundo (o máximo gastava os 50 GB grátis do mês)
+    if ((saved.v ?? 1) < 5) current = { ...current, share: { ...current.share, height: 1080, fps: 30 } };
+    current.v = 5;
     // versão antiga guardava "noise" como ligado/desligado
     if (typeof current.noise !== "string") current.noise = current.noise ? "krisp" : "off";
   } catch {

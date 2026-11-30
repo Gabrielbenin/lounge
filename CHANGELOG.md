@@ -2,6 +2,10 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.36 — 30/11/2026
+
+- Tela volta ao padrão 1080p 30 fps (o máximo gastou a franquia grátis do servidor em um fim de semana). Dá para escolher mais na janela de compartilhar.
+
 ## 1.35 — 29/11/2026
 
 - Celular: dá para instalar o Lounge na Tela de Início (Compartilhar → Adicionar à Tela de Início). Aberto por lá, não tem barra do navegador.

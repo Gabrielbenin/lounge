@@ -2,6 +2,11 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.36",
+    date: "30/11/2026",
+    changes: ["Tela volta ao padrão 1080p 30 fps (o máximo gastou a franquia grátis do servidor em um fim de semana). Dá para escolher mais na janela de compartilhar."],
+  },
+  {
     version: "1.35",
     date: "29/11/2026",
     changes: [
