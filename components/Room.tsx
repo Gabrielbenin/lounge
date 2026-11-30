@@ -46,7 +46,7 @@ import {
   type Share,
 } from "@/lib/settings";
 import { play, setSoundsEnabled } from "@/lib/sounds";
-import { isDesktop, onHotkey, onOverlayClosed, sendOverlay, sendState, setOverlay } from "@/lib/desktop";
+import { isDesktop, onHotkey, pressSpace, onOverlayClosed, sendOverlay, sendState, setOverlay } from "@/lib/desktop";
 import { MusicPanel, parseMusic } from "./Music";
 import { Avatar, Choice, Icon, Modal, Toggle, Volume, api } from "./ui";
 
@@ -376,10 +376,22 @@ function Inside({
       await room.localParticipant.setMicrophoneEnabled(data.payload === "on");
       return "ok";
     });
+    // Controle remoto do administrador: o celular dele aperta espaço neste PC (app de Windows).
+    room.registerRpcMethod("press-space", async (data) => {
+      if (userOf(data.callerIdentity) !== userOf(room.localParticipant.identity) || !isDesktop())
+        throw new Error("negado");
+      await pressSpace();
+      return "ok";
+    });
     return () => {
       room.unregisterRpcMethod("set-mic");
+      room.unregisterRpcMethod("press-space");
     };
   }, [room]);
+  // O celular só mostra o botão se o PC estiver no app (no navegador não dá para apertar teclas).
+  useEffect(() => {
+    if (isDesktop()) localParticipant.setAttributes({ app: "1" }).catch(() => {});
+  }, [localParticipant]);
 
   // Fechar a aba sai da sala na hora. Minimizar no celular mantém a chamada (para usar outros
   // apps); quem preferir sair ao minimizar liga a opção, que espera 20 s antes de sair.
@@ -652,6 +664,26 @@ function Inside({
           {myOthers.map((p) => (
             <RemoteMic key={p.identity} p={p} onError={setError} />
           ))}
+          {isAdmin &&
+            isMobile() &&
+            myOthers
+              .filter((p) => p.attributes.app)
+              .map((p) => (
+                <button
+                  key={"space-" + p.identity}
+                  className="remote-mic"
+                  title="Apertar espaço no PC (pausar ou continuar o filme)"
+                  aria-label="Apertar espaço no PC"
+                  onClick={() =>
+                    localParticipant
+                      .performRpc({ destinationIdentity: p.identity, method: "press-space", payload: "" })
+                      .catch(() => setError("Não deu para apertar espaço no PC."))
+                  }
+                >
+                  <Icon name="play" />
+                  <small>Espaço</small>
+                </button>
+              ))}
           <button aria-pressed={deaf} title={deafLabel} aria-label={deafLabel} onClick={toggleDeaf}>
             <Icon name="head" off={deaf} />
           </button>

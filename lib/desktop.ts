@@ -39,6 +39,8 @@ export const sendKeys = (keys: Keys) => invoke("set_keys", { keys }).catch(() =>
 // Mostra no ícone da bandeja se estou mudo / sem ouvir / em chamada.
 export const sendState = (state: { inCall: boolean; muted: boolean; deaf: boolean; sharing: boolean }) =>
   invoke("set_state", { state }).catch(() => {});
+// Aperta espaço no PC (pausar/continuar o filme). Vale para a janela que estiver na frente.
+export const pressSpace = () => invoke("press_space").catch(() => {});
 export const getAutostart = () => invoke("get_autostart").then(Boolean, () => false);
 export const setAutostart = (on: boolean) => invoke("set_autostart", { on }).catch(() => {});
 

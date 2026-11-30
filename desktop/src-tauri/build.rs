@@ -10,6 +10,7 @@ fn main() {
             "test_snapshot",
             "startup",
             "window_action",
+            "press_space",
             "overlay",
             "overlay_state",
             "overlay_people",

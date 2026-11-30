@@ -186,6 +186,23 @@ fn window_action(window: tauri::WebviewWindow, action: String) -> bool {
     window.is_fullscreen().unwrap_or(false)
 }
 
+/// Controle remoto: aperta a barra de espaço na janela que estiver na frente (filme, player).
+#[tauri::command]
+fn press_space() {
+    #[cfg(windows)]
+    unsafe {
+        use windows::Win32::UI::Input::KeyboardAndMouse::{
+            SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP, VK_SPACE,
+        };
+        let key = |flags| INPUT {
+            r#type: INPUT_KEYBOARD,
+            Anonymous: INPUT_0 { ki: KEYBDINPUT { wVk: VK_SPACE, dwFlags: flags, ..Default::default() } },
+        };
+        let inputs = [key(Default::default()), key(KEYEVENTF_KEYUP)];
+        SendInput(&inputs, std::mem::size_of::<INPUT>() as i32);
+    }
+}
+
 fn show(app: &AppHandle) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.unminimize();
@@ -305,7 +322,7 @@ pub fn run() {
                 .with_state_flags(StateFlags::all() & !StateFlags::VISIBLE & !StateFlags::DECORATIONS & !StateFlags::FULLSCREEN)
                 .build(),
         )
-        .invoke_handler(tauri::generate_handler![set_keys, set_state, get_autostart, set_autostart, test_report, test_snapshot, startup, window_action, overlay, overlay_state, overlay_people])
+        .invoke_handler(tauri::generate_handler![set_keys, set_state, get_autostart, set_autostart, test_report, test_snapshot, startup, window_action, press_space, overlay, overlay_state, overlay_people])
         .setup(|app| {
             let handle = app.handle().clone();
             // Versão de teste: libera o servidor local e os comandos de teste.

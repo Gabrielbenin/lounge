@@ -18,6 +18,7 @@
     "allow-test-snapshot",
     "allow-overlay",
     "allow-overlay-state",
-    "allow-window-action"
+    "allow-window-action",
+    "allow-press-space"
   ]
 }
