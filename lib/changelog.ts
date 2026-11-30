@@ -2,6 +2,11 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.32",
+    date: "29/11/2026",
+    changes: ["Assistindo a tela do seu próprio PC pelo celular, o som da tela toca (antes ficava mudo). A sua voz continua muda entre os seus aparelhos."],
+  },
+  {
     version: "1.31",
     date: "29/11/2026",
     changes: ["App 0.1.9: abre sempre visível, mesmo se foi fechado minimizado.", "Administrador: com o celular e o PC (app 0.1.8) na sala, o celular ganha um botão Espaço que aperta espaço no PC, para pausar o filme de longe."],

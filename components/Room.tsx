@@ -425,13 +425,14 @@ function Inside({
       const user = userOf(p.identity);
       // Som da tela: só recebe quem assiste. Volume 0 não basta: o iPhone ignora volume de áudio.
       const screenAudio = p.getTrackPublication(Track.Source.ScreenShareAudio);
-      const hearScreen = user !== mine && watching.split(",").includes(p.identity);
+      // Som da tela do meu outro aparelho também toca se eu estiver assistindo (filme do PC no celular).
+      const hearScreen = watching.split(",").includes(p.identity);
       if (screenAudio instanceof RemoteTrackPublication && screenAudio.isDesired !== hearScreen)
         screenAudio.setSubscribed(hearScreen);
-      // Meu outro aparelho: mudo aqui, senão eu me ouviria.
+      // Meu outro aparelho: a voz fica muda aqui, senão eu me ouviria.
       if (user === mine) {
         p.setVolume(0);
-        p.setVolume(0, Track.Source.ScreenShareAudio);
+        p.setVolume(hearScreen ? cap(((s.screenVolumes[user] ?? 100) / 100) * master) : 0, Track.Source.ScreenShareAudio);
         continue;
       }
       // volume geral x volume da pessoa
