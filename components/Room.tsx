@@ -1064,9 +1064,30 @@ function Pane({
   const id = userOf(t.participant.identity);
   const screen = t.source === Track.Source.ScreenShare;
   const fullscreen = () => {
-    if (document.fullscreenElement) document.exitFullscreen();
-    else box.current?.requestFullscreen();
+    if (document.fullscreenElement) return void document.exitFullscreen();
+    const video = box.current?.querySelector("video") as
+      | (HTMLVideoElement & { webkitEnterFullscreen?: () => void })
+      | null;
+    // iPhone não deixa a página inteira entrar em tela cheia: usa o player do próprio vídeo,
+    // que já gira deitado sozinho.
+    if (!box.current?.requestFullscreen) return void video?.webkitEnterFullscreen?.();
+    box.current
+      .requestFullscreen({ navigationUI: "hide" })
+      .then(() => {
+        // Celular (Android): deita a tela sozinho, igual vídeo do YouTube.
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        if (isMobile()) (window.screen.orientation as any)?.lock?.("landscape").catch(() => {});
+      })
+      .catch(() => video?.webkitEnterFullscreen?.());
   };
+  useEffect(() => {
+    // Saiu da tela cheia: o celular volta a girar livre.
+    const onChange = () => {
+      if (!document.fullscreenElement) window.screen.orientation?.unlock?.();
+    };
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
 
   return (
     <div className="stage-main" ref={box}>

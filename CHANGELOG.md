@@ -2,6 +2,11 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.30 — 29/11/2026
+
+- Celular: deitar o celular assistindo uma transmissão deixa ela na tela toda, como vídeo do YouTube.
+- Celular: o botão de tela cheia funciona e já deita a tela (no iPhone abre o player do próprio vídeo).
+
 ## 1.29 — 29/11/2026
 
 - App 0.1.7: sem a barra de janela do Windows; barra fina do Lounge com minimizar, tela cheia, maximizar e fechar.

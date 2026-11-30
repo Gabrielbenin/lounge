@@ -1281,3 +1281,26 @@ button:not(:disabled):active,
 .person-button:active {
   transform: scale(0.985);
 }
+
+/* Celular deitado assistindo: a transmissão ocupa a tela toda, como vídeo do YouTube.
+   Girar de volta (em pé) mostra a sala de novo. */
+@media (hover: none) and (orientation: landscape) and (max-height: 520px) {
+  .stage:has(.panes) {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    padding: 0;
+    background: #000;
+  }
+  .stage:has(.panes) .panes {
+    height: 100dvh;
+    gap: 0;
+  }
+  .stage:has(.panes) .stage-main {
+    border-radius: 0;
+  }
+  .stage-wrap:has(.panes) .dock,
+  .stage-wrap:has(.panes) .bars-show {
+    display: none;
+  }
+}

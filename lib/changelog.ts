@@ -2,6 +2,14 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.30",
+    date: "29/11/2026",
+    changes: [
+      "Celular: deitar o celular assistindo uma transmissão deixa ela na tela toda, como vídeo do YouTube.",
+      "Celular: o botão de tela cheia funciona e já deita a tela (no iPhone abre o player do próprio vídeo).",
+    ],
+  },
+  {
     version: "1.29",
     date: "29/11/2026",
     changes: [
