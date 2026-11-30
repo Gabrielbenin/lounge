@@ -2,6 +2,10 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.33 — 29/11/2026
+
+- Assistindo a tela do seu próprio PC pelo celular, o som toca e o microfone do celular desliga sozinho enquanto isso (sem eco).
+
 ## 1.32 — 29/11/2026
 
 - Tela cheia com a barra da chamada por cima (mutar, sem ouvir, câmera...), como no Discord. Some com o mouse parado e volta ao mexer ou tocar.

@@ -2,6 +2,11 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.33",
+    date: "29/11/2026",
+    changes: ["Assistindo a tela do seu próprio PC pelo celular, o som toca e o microfone do celular desliga sozinho enquanto isso (sem eco)."],
+  },
+  {
     version: "1.32",
     date: "29/11/2026",
     changes: ["Tela cheia com a barra da chamada por cima (mutar, sem ouvir, câmera...), como no Discord. Some com o mouse parado e volta ao mexer ou tocar."],
