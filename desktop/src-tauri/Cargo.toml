@@ -1,6 +1,6 @@
 [package]
 name = "lounge"
-version = "0.1.8"
+version = "0.1.9"
 description = "Lounge para Windows"
 edition = "2021"
 rust-version = "1.80"

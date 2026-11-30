@@ -362,6 +362,8 @@ pub fn run() {
                         metrics::mark("tela de abertura");
                         // Só aparece com o barquinho pronto: antes disso a janela ficaria cinza.
                         if !std::env::args().any(|a| a == "--hidden") {
+                            // Fechado minimizado da última vez: abre normal, senão nem aparece.
+                            let _ = window.unminimize();
                             let _ = window.show();
                         }
                     } else if same_origin(payload.url()) {

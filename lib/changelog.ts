@@ -4,7 +4,7 @@ export const CHANGELOG: { version: string; date: string; changes: string[] }[] =
   {
     version: "1.31",
     date: "29/11/2026",
-    changes: ["Administrador: com o celular e o PC (app 0.1.8) na sala, o celular ganha um botão Espaço que aperta espaço no PC, para pausar o filme de longe."],
+    changes: ["App 0.1.9: abre sempre visível, mesmo se foi fechado minimizado.", "Administrador: com o celular e o PC (app 0.1.8) na sala, o celular ganha um botão Espaço que aperta espaço no PC, para pausar o filme de longe."],
   },
   {
     version: "1.30",

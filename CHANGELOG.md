@@ -4,6 +4,7 @@ Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do a
 
 ## 1.31 — 29/11/2026
 
+- App 0.1.9: abre sempre visível, mesmo se foi fechado minimizado.
 - Administrador: com o celular e o PC (app 0.1.8) na sala, o celular ganha um botão Espaço que aperta espaço no PC, para pausar o filme de longe.
 
 ## 1.30 — 29/11/2026
