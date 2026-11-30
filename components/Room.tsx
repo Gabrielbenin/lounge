@@ -261,7 +261,8 @@ function Inside({
     const recover = () => {
       if (document.hidden) return;
       room.startAudio().catch(() => {});
-      if (wantMic.current && !deafRef.current && !room.localParticipant.isMicrophoneEnabled)
+      // (não religa enquanto assiste a própria tela: ali o microfone fica desligado de propósito)
+      if (wantMic.current && !deafRef.current && micBeforeOwnScreen.current === null && !room.localParticipant.isMicrophoneEnabled)
         room.localParticipant.setMicrophoneEnabled(true).then(
           () => setError("Outro app tinha pegado o áudio. Seu microfone foi religado."),
           () => {},
@@ -435,6 +436,27 @@ function Inside({
     };
   }, []);
 
+  // Assistindo a tela de outro aparelho meu (com som): microfone daqui desligado, para não
+  // captar o filme. Ao parar de assistir, volta como estava.
+  const ownScreen = people.some(
+    (p) => !p.isLocal && userOf(p.identity) === mine && watching.split(",").includes(p.identity),
+  );
+  const micBeforeOwnScreen = useRef<boolean | null>(null);
+  useEffect(() => {
+    const lp = room.localParticipant;
+    if (ownScreen && micBeforeOwnScreen.current === null) {
+      micBeforeOwnScreen.current = lp.isMicrophoneEnabled;
+      if (lp.isMicrophoneEnabled) {
+        lp.setMicrophoneEnabled(false).catch(() => {});
+        setError("Microfone deste aparelho desligado enquanto você assiste a sua própria tela (evita eco).");
+      }
+    }
+    if (!ownScreen && micBeforeOwnScreen.current !== null) {
+      if (micBeforeOwnScreen.current && wantMic.current) lp.setMicrophoneEnabled(true).catch(() => {});
+      micBeforeOwnScreen.current = null;
+    }
+  }, [ownScreen, room]);
+
   // Volume por amigo: voz e som da tela, guardados neste aparelho.
   const master = s.master / 100;
   const [limiterRetry, setLimiterRetry] = useState(0);
@@ -445,13 +467,15 @@ function Inside({
       const user = userOf(p.identity);
       // Som da tela: só recebe quem assiste. Volume 0 não basta: o iPhone ignora volume de áudio.
       const screenAudio = p.getTrackPublication(Track.Source.ScreenShareAudio);
-      const hearScreen = user !== mine && watching.split(",").includes(p.identity);
+      // Tela do meu outro aparelho (filme do PC no celular) também toca; o microfone deste aparelho
+      // fica desligado enquanto isso (efeito abaixo), senão ele capta o filme e vira eco na chamada.
+      const hearScreen = watching.split(",").includes(p.identity);
       if (screenAudio instanceof RemoteTrackPublication && screenAudio.isDesired !== hearScreen)
         screenAudio.setSubscribed(hearScreen);
       // Meu outro aparelho: mudo aqui, senão eu me ouviria.
       if (user === mine) {
         p.setVolume(0);
-        p.setVolume(0, Track.Source.ScreenShareAudio);
+        p.setVolume(hearScreen ? cap(((s.screenVolumes[user] ?? 100) / 100) * master) : 0, Track.Source.ScreenShareAudio);
         continue;
       }
       // volume geral x volume da pessoa
