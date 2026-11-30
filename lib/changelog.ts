@@ -2,6 +2,11 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.32",
+    date: "29/11/2026",
+    changes: ["Tela cheia com a barra da chamada por cima (mutar, sem ouvir, câmera...), como no Discord. Some com o mouse parado e volta ao mexer ou tocar."],
+  },
+  {
     version: "1.31",
     date: "29/11/2026",
     changes: ["App 0.1.9: abre sempre visível, mesmo se foi fechado minimizado.", "Administrador: com o celular e o PC (app 0.1.8) na sala, o celular ganha um botão Espaço que aperta espaço no PC, para pausar o filme de longe."],

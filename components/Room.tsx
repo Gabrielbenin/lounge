@@ -415,6 +415,26 @@ function Inside({
     };
   }, [room, s.leaveHidden]);
 
+  // Tela cheia: a barra de botões some depois de 2,5 s parado e volta ao mexer o mouse ou tocar.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const wake = () => {
+      const wrap = document.querySelector<HTMLElement>(".stage-wrap");
+      if (!wrap) return;
+      delete wrap.dataset.idle;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        wrap.dataset.idle = "1";
+      }, 2500);
+    };
+    const events = ["mousemove", "pointerdown", "keydown"];
+    events.forEach((e) => document.addEventListener(e, wake));
+    return () => {
+      clearTimeout(timer);
+      events.forEach((e) => document.removeEventListener(e, wake));
+    };
+  }, []);
+
   // Volume por amigo: voz e som da tela, guardados neste aparelho.
   const master = s.master / 100;
   const [limiterRetry, setLimiterRetry] = useState(0);
@@ -1098,8 +1118,12 @@ function Pane({
       | null;
     // iPhone não deixa a página inteira entrar em tela cheia: usa o player do próprio vídeo,
     // que já gira deitado sozinho.
-    if (!box.current?.requestFullscreen) return void video?.webkitEnterFullscreen?.();
-    box.current
+    // A tela cheia é da área da chamada inteira (com a barra de botões por cima); data-full
+    // marca qual transmissão aparece.
+    const wrap = box.current?.closest<HTMLElement>(".stage-wrap");
+    if (!box.current || !wrap?.requestFullscreen) return void video?.webkitEnterFullscreen?.();
+    box.current.dataset.full = "1";
+    wrap
       .requestFullscreen({ navigationUI: "hide" })
       .then(() => {
         // Celular (Android): deita a tela sozinho, igual vídeo do YouTube.
@@ -1111,7 +1135,9 @@ function Pane({
   useEffect(() => {
     // Saiu da tela cheia: o celular volta a girar livre.
     const onChange = () => {
-      if (!document.fullscreenElement) window.screen.orientation?.unlock?.();
+      if (document.fullscreenElement) return;
+      window.screen.orientation?.unlock?.();
+      if (box.current) delete box.current.dataset.full;
     };
     document.addEventListener("fullscreenchange", onChange);
     return () => document.removeEventListener("fullscreenchange", onChange);

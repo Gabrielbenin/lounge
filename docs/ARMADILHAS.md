@@ -8,6 +8,7 @@
 - **Painel fechado cobrindo a tela no celular.** Painel escondido precisa de largura fixa e `pointer-events: none`, não `inset: 0`.
 - **Player do YouTube visível dessincroniza.** Clicar no vídeo pausa só para aquela pessoa. O player fica escondido; se o navegador bloquear o som, aparece o botão "Toque aqui para ouvir a música".
 - **Krisp desligado em silêncio.** Com a placa de som em 96/192 kHz o `AudioContext` nasce nessa taxa e o Krisp recusa (`NOT_SUPPORTED_SAMPLE_RATE`). A sala cria o contexto fixo em 48 kHz (`webAudioMix.audioContext`). O PC do dono é 192 kHz.
+- **Som da tela do próprio PC no celular** (tentado e desfeito): o microfone do celular captava o filme e virava eco sem fim na chamada. Não refazer sem cortar o microfone do celular enquanto assiste.
 - **Celular saía da sala ao apagar a tela.** A LiveKit sai em todo `pagehide` (`disconnectOnPageLeave`), e o iPhone dispara `pagehide` com `persisted` ao apagar a tela. Agora `disconnectOnPageLeave: false` e só sai com `pagehide` sem `persisted`. Queda sem a pessoa pedir reconecta sozinha (`rejoin` em `app/page.tsx`, no máximo 1 vez a cada 15 s).
 - **Som de tela tocando sem assistir no celular.** iPhone ignora volume de áudio; quem não assiste deixa de receber a faixa (`setSubscribed`).
 - **Eco ao compartilhar a tela inteira.** Resolvido com `restrictOwnAudio: true` no áudio da tela.

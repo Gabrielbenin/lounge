@@ -1299,8 +1299,62 @@ button:not(:disabled):active,
   .stage:has(.panes) .stage-main {
     border-radius: 0;
   }
-  .stage-wrap:has(.panes) .dock,
   .stage-wrap:has(.panes) .bars-show {
     display: none;
   }
+  /* A barra fica por cima do vídeo; some parada e volta com um toque. */
+  .stage-wrap:has(.panes) .dock {
+    display: flex;
+    position: fixed;
+    z-index: 41;
+    bottom: 8px;
+    transition: opacity 0.3s var(--ease);
+  }
+  .stage-wrap[data-idle]:has(.panes) .dock {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* Tela cheia (computador e Android): a transmissão escolhida ocupa tudo e a barra da chamada
+   (mutar, sem ouvir, câmera...) fica por cima, sumindo parada como no Discord. */
+.stage-wrap:fullscreen {
+  padding: 0;
+  background: #000;
+}
+.stage-wrap:fullscreen .strip-wrap,
+.stage-wrap:fullscreen .bars-show,
+.stage-wrap:fullscreen .stage-main:not([data-full]) {
+  display: none;
+}
+.stage-wrap:fullscreen .stage,
+.stage-wrap:fullscreen .panes {
+  gap: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.stage-wrap:fullscreen .stage-main {
+  border-radius: 0;
+}
+.stage-wrap:fullscreen .dock {
+  display: flex;
+  z-index: 5;
+  transition: opacity 0.3s var(--ease);
+}
+.stage-wrap:fullscreen .stage-bar {
+  transition: opacity 0.3s var(--ease);
+}
+.stage-wrap:fullscreen[data-idle] {
+  cursor: none;
+}
+.stage-wrap:fullscreen[data-idle] .dock,
+.stage-wrap:fullscreen[data-idle] .stage-bar {
+  opacity: 0;
+  pointer-events: none;
+}
+/* Tela cheia: nome e botões da transmissão no topo (embaixo fica a barra da chamada). */
+.stage-wrap:fullscreen .stage-bar {
+  inset: 0 0 auto;
+  padding: 12px 12px 28px;
+  background: linear-gradient(rgb(0 0 0 / 0.75), transparent);
+  opacity: 1;
 }

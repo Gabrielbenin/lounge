@@ -2,6 +2,10 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.32 — 29/11/2026
+
+- Tela cheia com a barra da chamada por cima (mutar, sem ouvir, câmera...), como no Discord. Some com o mouse parado e volta ao mexer ou tocar.
+
 ## 1.31 — 29/11/2026
 
 - App 0.1.9: abre sempre visível, mesmo se foi fechado minimizado.
