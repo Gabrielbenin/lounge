@@ -2,6 +2,11 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.35 — 29/11/2026
+
+- Celular: dá para instalar o Lounge na Tela de Início (Compartilhar → Adicionar à Tela de Início). Aberto por lá, não tem barra do navegador.
+- Celular deitado: um toque na tela mostra os botões de novo.
+
 ## 1.34 — 29/11/2026
 
 - Celular: o som da transmissão abaixa sozinho quando alguém da chamada fala e volta depois, como no Discord. O controle de volume da tela passa a funcionar no iPhone.

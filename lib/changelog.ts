@@ -2,6 +2,14 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.35",
+    date: "29/11/2026",
+    changes: [
+      "Celular: dá para instalar o Lounge na Tela de Início (Compartilhar → Adicionar à Tela de Início). Aberto por lá, não tem barra do navegador.",
+      "Celular deitado: um toque na tela mostra os botões de novo.",
+    ],
+  },
+  {
     version: "1.34",
     date: "29/11/2026",
     changes: [

@@ -426,9 +426,10 @@ function Inside({
       clearTimeout(timer);
       timer = setTimeout(() => {
         wrap.dataset.idle = "1";
-      }, 2500);
+      }, isMobile() ? 4000 : 2500);
     };
-    const events = ["mousemove", "pointerdown", "keydown"];
+    // touchstart: no iPhone o toque no vídeo nem sempre gera pointerdown.
+    const events = ["mousemove", "pointerdown", "touchstart", "keydown"];
     events.forEach((e) => document.addEventListener(e, wake));
     return () => {
       clearTimeout(timer);
