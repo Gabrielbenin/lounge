@@ -2,6 +2,11 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
+## 1.34 — 29/11/2026
+
+- Celular: o som da transmissão abaixa sozinho quando alguém da chamada fala e volta depois, como no Discord. O controle de volume da tela passa a funcionar no iPhone.
+- iPhone: tela cheia igual à do computador, com a barra de botões por cima (sem o mini player que travava).
+
 ## 1.33 — 29/11/2026
 
 - Assistindo a tela do seu próprio PC pelo celular, o som toca e o microfone do celular desliga sozinho enquanto isso (sem eco).

@@ -675,6 +675,7 @@ function Inside({
   return (
     <>
       <RoomAudioRenderer muted={deaf} />
+      {isMobile() && !deaf && <MobileScreenAudio watching={watching} />}
       <Voice />
       <People
         isAdmin={isAdmin}
@@ -1135,18 +1136,23 @@ function Pane({
   const box = useRef<HTMLDivElement>(null);
   const id = userOf(t.participant.identity);
   const screen = t.source === Track.Source.ScreenShare;
+  // A tela cheia é da área da chamada inteira, com a barra de botões por cima; data-full marca
+  // qual transmissão aparece. Sem tela cheia do navegador (iPhone), a área cobre a tela pelo
+  // CSS (data-fs): nada de mini player do vídeo, que travava e ficava sem botões.
   const fullscreen = () => {
-    if (document.fullscreenElement) return void document.exitFullscreen();
-    const video = box.current?.querySelector("video") as
-      | (HTMLVideoElement & { webkitEnterFullscreen?: () => void })
-      | null;
-    // iPhone não deixa a página inteira entrar em tela cheia: usa o player do próprio vídeo,
-    // que já gira deitado sozinho.
-    // A tela cheia é da área da chamada inteira (com a barra de botões por cima); data-full
-    // marca qual transmissão aparece.
     const wrap = box.current?.closest<HTMLElement>(".stage-wrap");
-    if (!box.current || !wrap?.requestFullscreen) return void video?.webkitEnterFullscreen?.();
+    if (!box.current || !wrap) return;
+    if (document.fullscreenElement) return void document.exitFullscreen();
+    if (wrap.dataset.fs) {
+      delete wrap.dataset.fs;
+      delete box.current.dataset.full;
+      return;
+    }
     box.current.dataset.full = "1";
+    const cover = () => {
+      wrap.dataset.fs = "1";
+    };
+    if (!wrap.requestFullscreen) return cover();
     wrap
       .requestFullscreen({ navigationUI: "hide" })
       .then(() => {
@@ -1154,7 +1160,7 @@ function Pane({
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         if (isMobile()) (window.screen.orientation as any)?.lock?.("landscape").catch(() => {});
       })
-      .catch(() => video?.webkitEnterFullscreen?.());
+      .catch(cover);
   };
   useEffect(() => {
     // Saiu da tela cheia: o celular volta a girar livre.
@@ -1348,5 +1354,85 @@ function AppOverlayFeed({ people }: { people: Participant[] }) {
   useEffect(() => {
     sendOverlay(JSON.parse(key));
   }, [key]);
+  return null;
+}
+
+// Celular: o som das transmissões que estou assistindo passa por um controle de volume próprio.
+// O iPhone ignora o volume do <audio>, então sem isso o filme não abaixava nem pelo controle.
+// Quando alguém da chamada fala (fora os meus aparelhos), o filme abaixa um pouco e volta
+// depois, como no Discord. Se o áudio do navegador estiver travado, deixa o <audio> normal tocar.
+function MobileScreenAudio({ watching }: { watching: string }) {
+  const room = useRoomContext();
+  const s = useSettings();
+  const latest = useRef({ watching, s });
+  latest.current = { watching, s };
+  useEffect(() => {
+    const ctx = new AudioContext();
+    const chains = new Map<string, { media: MediaStreamTrack; source: AudioNode; gain: GainNode }>();
+    // <audio> que o LiveKit criou para aquele som (para silenciar enquanto toca por aqui).
+    const elementsOf = (media: MediaStreamTrack) =>
+      [...document.querySelectorAll("audio")].filter((el) =>
+        (el.srcObject as MediaStream | null)?.getAudioTracks().some((t) => t.id === media.id),
+      );
+    const resume = () => {
+      if (ctx.state !== "running") ctx.resume().catch(() => {});
+    };
+    document.addEventListener("pointerdown", resume);
+    resume();
+    const mine = userOf(room.localParticipant.identity);
+    const tick = () => {
+      const { watching, s } = latest.current;
+      const ids = watching.split(",");
+      const live = new Set<string>();
+      const talking = [...room.remoteParticipants.values()].some(
+        (p) => p.isSpeaking && userOf(p.identity) !== mine,
+      );
+      for (const p of room.remoteParticipants.values()) {
+        const track = p.getTrackPublication(Track.Source.ScreenShareAudio)?.track;
+        if (!track || !ids.includes(p.identity)) continue;
+        // Chave pelo som em si: ao voltar a assistir, o LiveKit entrega um som novo.
+        const media = track.mediaStreamTrack;
+        const key = media.id;
+        live.add(key);
+        let chain = chains.get(key);
+        if (!chain) {
+          const source = ctx.createMediaStreamSource(new MediaStream([media]));
+          const gain = ctx.createGain();
+          source.connect(gain).connect(ctx.destination);
+          chain = { media, source, gain };
+          chains.set(key, chain);
+        }
+        const running = ctx.state === "running";
+        // Toca por aqui só com o áudio liberado; senão o <audio> de sempre continua tocando.
+        elementsOf(media).forEach((el) => {
+          el.muted = running;
+        });
+        const volume = Math.min(2, ((s.screenVolumes[userOf(p.identity)] ?? 100) / 100) * (s.master / 100));
+        // Abaixa rápido quando alguém fala; volta devagar.
+        chain.gain.gain.setTargetAtTime(volume * (talking ? 0.35 : 1), ctx.currentTime, talking ? 0.08 : 0.5);
+      }
+      for (const [key, chain] of chains) {
+        if (live.has(key)) continue;
+        chain.source.disconnect();
+        chain.gain.disconnect();
+        elementsOf(chain.media).forEach((el) => {
+          el.muted = false;
+        });
+        chains.delete(key);
+      }
+    };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    if (process.env.NODE_ENV !== "production") (window as any).__screenAudio = { ctx, chains };
+    const timer = setInterval(tick, 200);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("pointerdown", resume);
+      for (const chain of chains.values())
+        elementsOf(chain.media).forEach((el) => {
+          el.muted = false;
+        });
+      ctx.close().catch(() => {});
+    };
+  }, [room]);
   return null;
 }

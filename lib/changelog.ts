@@ -2,6 +2,14 @@
 // A cada publicação com mudança visível para os amigos, acrescente uma entrada aqui.
 export const CHANGELOG: { version: string; date: string; changes: string[] }[] = [
   {
+    version: "1.34",
+    date: "29/11/2026",
+    changes: [
+      "Celular: o som da transmissão abaixa sozinho quando alguém da chamada fala e volta depois, como no Discord. O controle de volume da tela passa a funcionar no iPhone.",
+      "iPhone: tela cheia igual à do computador, com a barra de botões por cima (sem o mini player que travava).",
+    ],
+  },
+  {
     version: "1.33",
     date: "29/11/2026",
     changes: ["Assistindo a tela do seu próprio PC pelo celular, o som toca e o microfone do celular desliga sozinho enquanto isso (sem eco)."],
