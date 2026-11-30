@@ -2,10 +2,6 @@
 
 Histórico de versões do Lounge. O mesmo texto aparece no botão Novidades do app.
 
-## 1.32 — 29/11/2026
-
-- Assistindo a tela do seu próprio PC pelo celular, o som da tela toca (antes ficava mudo). A sua voz continua muda entre os seus aparelhos.
-
 ## 1.31 — 29/11/2026
 
 - App 0.1.9: abre sempre visível, mesmo se foi fechado minimizado.
