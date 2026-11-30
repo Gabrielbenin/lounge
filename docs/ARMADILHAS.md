@@ -37,6 +37,8 @@
 - **Links em nova janela** (target=_blank, window.open) abrem no navegador padrão (`on_new_window`); sem isso o WebView2 os ignorava.
 - **Combinações que o Windows troca** (Ctrl+Pause, Alt+PrintScreen, Shift+teclado numérico) são recusadas na gravação do atalho.
 
+- **Teste com som vaza para a chamada**: o navegador de teste roda no PC do dono. Se ele estiver transmitindo a tela com som do sistema, qualquer som de teste (oscilador, vídeo) vai para a sala dos amigos. Antes de testar com som, conferir na sala se o PC dele transmite (`screen_share_audio`).
+
 ## Decisões do dono (não refazer)
 
 - Sem qualidade automática na tela: o navegador informa no máximo 10 Mbps e o automático caía em 720p 30 fps. Padrão: original e 60 fps, a pessoa troca na janela de compartilhar.
