@@ -388,10 +388,6 @@ function Inside({
       room.unregisterRpcMethod("press-space");
     };
   }, [room]);
-  // O celular só mostra o botão se o PC estiver no app (no navegador não dá para apertar teclas).
-  useEffect(() => {
-    if (isDesktop()) localParticipant.setAttributes({ app: "1" }).catch(() => {});
-  }, [localParticipant]);
 
   // Fechar a aba sai da sala na hora. Minimizar no celular mantém a chamada (para usar outros
   // apps); quem preferir sair ao minimizar liga a opção, que espera 20 s antes de sair.

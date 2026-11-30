@@ -33,7 +33,8 @@ export async function POST(request: Request) {
     identity,
     name: user.display_name,
     metadata: user.avatar_at ?? "", // versão da foto, para os outros montarem a URL
-    attributes: { device: body?.mobile ? "mobile" : "desktop" },
+    // app: entrou pelo app de Windows (o celular do mesmo dono mostra o botão Espaço).
+    attributes: { device: body?.mobile ? "mobile" : "desktop", ...(body?.app ? { app: "1" } : {}) },
     ttl: "12h",
   });
   // canUpdateOwnMetadata: deixa a pessoa publicar "surdo" e "assistindo quem" para os outros.

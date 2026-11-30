@@ -52,7 +52,7 @@ export default function Home() {
   const join = () => {
     setError("");
     run(
-      api("/api/token", { device: deviceId(), mobile: isMobile() }).then((c) =>
+      api("/api/token", { device: deviceId(), mobile: isMobile(), app: isDesktop() }).then((c) =>
         setConn({ ...c, skew: (c.now ?? Date.now()) - Date.now() }),
       ),
     );
